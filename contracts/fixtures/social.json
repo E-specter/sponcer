@@ -5,7 +5,7 @@
       "actorProfileId": "362fc880-4315-4b02-a261-09d67c1a1bcb",
       "targetProfileId": "376bec72-d8de-429c-a68f-7ddb0128acfd",
       "kind": "interest",
-      "createdAt": "2026-11-17T20:00:00Z"
+      "createdAt": "2026-11-27T20:00:00Z"
     },
     {
       "id": "778c77f7-b27e-4db6-9a3b-062201ecda97",
@@ -33,7 +33,7 @@
       "actorProfileId": "78f291ac-69d6-42f2-ab98-aec001e0080b",
       "targetProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
       "kind": "interest",
-      "createdAt": "2026-11-18T20:00:00Z"
+      "createdAt": "2026-11-28T20:00:00Z"
     },
     {
       "id": "4554a257-daba-4388-9a88-786e03070937",
@@ -48,6 +48,41 @@
       "targetProfileId": "376bec72-d8de-429c-a68f-7ddb0128acfd",
       "kind": "interest",
       "createdAt": "2026-11-16T20:00:00Z"
+    },
+    {
+      "id": "9ea5236d-c3d0-4f5b-adcb-a50c154e8c1b",
+      "actorProfileId": "33c5a6e4-c34e-4b03-8054-778d88420ce2",
+      "targetProfileId": "376bec72-d8de-429c-a68f-7ddb0128acfd",
+      "kind": "interest",
+      "createdAt": "2026-11-29T20:00:00Z"
+    },
+    {
+      "id": "e9e97ac7-4568-425a-8138-371fc5e2037a",
+      "actorProfileId": "e485a148-123d-42b7-909a-b29c2c065951",
+      "targetProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
+      "kind": "interest",
+      "createdAt": "2026-11-30T16:00:00Z"
+    },
+    {
+      "id": "87ca9212-baf5-47ba-9368-7710866af159",
+      "actorProfileId": "14485fae-a78f-478e-a678-2c6136e16a79",
+      "targetProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
+      "kind": "interest",
+      "createdAt": "2026-11-25T14:00:00Z"
+    },
+    {
+      "id": "0fc0a84d-113a-469f-9a08-23863d22b98e",
+      "actorProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
+      "targetProfileId": "6ee17d47-c5b5-40fb-9445-430b240c1b87",
+      "kind": "interest",
+      "createdAt": "2026-11-23T12:00:00Z"
+    },
+    {
+      "id": "9d930e2c-ee58-4f86-87a4-cbd2763f7701",
+      "actorProfileId": "6ee17d47-c5b5-40fb-9445-430b240c1b87",
+      "targetProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
+      "kind": "interest",
+      "createdAt": "2026-11-23T12:00:00Z"
     }
   ],
   "matches": [
@@ -56,6 +91,12 @@
       "creatorProfileId": "376bec72-d8de-429c-a68f-7ddb0128acfd",
       "brandProfileId": "46b50b9d-10de-4ba7-815d-217d7900c4e0",
       "createdAt": "2026-11-16T20:00:00Z"
+    },
+    {
+      "id": "a9cca7f8-82b9-43a3-94e8-2ad839f1297b",
+      "creatorProfileId": "6ee17d47-c5b5-40fb-9445-430b240c1b87",
+      "brandProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
+      "createdAt": "2026-11-23T12:00:00Z"
     }
   ],
   "messages": [
@@ -79,6 +120,41 @@
       "senderProfileId": "46b50b9d-10de-4ba7-815d-217d7900c4e0",
       "body": "Te enviamos una solicitud de cotización por el reel.",
       "createdAt": "2026-11-16T23:00:00Z"
+    },
+    {
+      "id": "4e1c7e1f-a46b-4b03-b397-96e85c20bd2f",
+      "matchId": "a9cca7f8-82b9-43a3-94e8-2ad839f1297b",
+      "senderProfileId": "6ee17d47-c5b5-40fb-9445-430b240c1b87",
+      "body": "¡Hola! Vi su propuesta, me encanta Andina Snacks.",
+      "createdAt": "2026-11-23T13:00:00Z"
+    },
+    {
+      "id": "5735c5a0-1ca1-44e0-8f6d-c3934158e203",
+      "matchId": "a9cca7f8-82b9-43a3-94e8-2ad839f1297b",
+      "senderProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
+      "body": "¡Qué bueno! Te enviamos la cotización por reel + story.",
+      "createdAt": "2026-11-23T13:30:00Z"
+    },
+    {
+      "id": "03199bee-bc29-4938-af4b-bd6bfbd4248c",
+      "matchId": "a9cca7f8-82b9-43a3-94e8-2ad839f1297b",
+      "senderProfileId": "6ee17d47-c5b5-40fb-9445-430b240c1b87",
+      "body": "Ya publiqué el reel y las stories, ¿todo bien?",
+      "createdAt": "2026-11-28T17:00:00Z"
+    },
+    {
+      "id": "5a719d90-b308-4cdc-a16d-16f8b168a081",
+      "matchId": "a9cca7f8-82b9-43a3-94e8-2ad839f1297b",
+      "senderProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
+      "body": "¡Quedó genial! Marcamos la cotización como completada.",
+      "createdAt": "2026-11-28T18:00:00Z"
+    },
+    {
+      "id": "83537af3-cf41-4aab-b287-a303710beef4",
+      "matchId": "64e5a0c0-903b-4eec-acf6-4558153381f6",
+      "senderProfileId": "46b50b9d-10de-4ba7-815d-217d7900c4e0",
+      "body": "¿Pudiste revisar la cotización? Quedamos atentos.",
+      "createdAt": "2026-11-30T14:00:00Z"
     }
   ],
   "quotes": [
@@ -109,6 +185,188 @@
       ],
       "createdAt": "2026-11-17T20:00:00Z",
       "updatedAt": "2026-11-17T20:01:00Z"
+    },
+    {
+      "id": "d0c34ffa-9215-461c-8b40-f40714fe3754",
+      "campaignId": "d5651e58-ff32-517f-a91f-439836803679",
+      "serviceId": "5777a3ac-9252-418c-a071-c73988df20dc",
+      "creatorProfileId": "6ee17d47-c5b5-40fb-9445-430b240c1b87",
+      "requesterProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
+      "status": "completed",
+      "amountPen": 699,
+      "message": "Verano 2027: 1 publicación patrocinada con nuestros snacks andinos.",
+      "history": [
+        {
+          "from": null,
+          "to": "draft",
+          "actorProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
+          "note": null,
+          "at": "2026-11-21T10:00:00Z"
+        },
+        {
+          "from": "draft",
+          "to": "sent",
+          "actorProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
+          "note": null,
+          "at": "2026-11-21T10:01:00Z"
+        },
+        {
+          "from": "sent",
+          "to": "accepted",
+          "actorProfileId": "6ee17d47-c5b5-40fb-9445-430b240c1b87",
+          "note": "Acepto, coordinamos fechas por chat.",
+          "at": "2026-11-22T15:00:00Z"
+        },
+        {
+          "from": "accepted",
+          "to": "completed",
+          "actorProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
+          "note": "Publicación entregada y verificada.",
+          "at": "2026-11-28T18:00:00Z"
+        }
+      ],
+      "createdAt": "2026-11-21T10:00:00Z",
+      "updatedAt": "2026-11-28T18:00:00Z"
+    },
+    {
+      "id": "2ccc2607-8935-4b4e-8fab-1ca8ec6ade19",
+      "campaignId": "d5651e58-ff32-517f-a91f-439836803679",
+      "serviceId": "a9cf662e-920d-4889-a8a8-ee13e6b87555",
+      "creatorProfileId": "78f291ac-69d6-42f2-ab98-aec001e0080b",
+      "requesterProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
+      "status": "accepted",
+      "amountPen": 1250,
+      "message": "Verano 2027: publicación fitness con nuestra línea de snacks saludables.",
+      "history": [
+        {
+          "from": null,
+          "to": "draft",
+          "actorProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
+          "note": null,
+          "at": "2026-11-24T14:00:00Z"
+        },
+        {
+          "from": "draft",
+          "to": "sent",
+          "actorProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
+          "note": null,
+          "at": "2026-11-24T14:01:00Z"
+        },
+        {
+          "from": "sent",
+          "to": "negotiating",
+          "actorProfileId": "78f291ac-69d6-42f2-ab98-aec001e0080b",
+          "note": "¿Podemos ajustar el monto por 2 publicaciones?",
+          "at": "2026-11-25T11:00:00Z"
+        },
+        {
+          "from": "negotiating",
+          "to": "accepted",
+          "actorProfileId": "78f291ac-69d6-42f2-ab98-aec001e0080b",
+          "note": "Cerramos en S/ 1,250 por 2 publicaciones.",
+          "at": "2026-11-27T16:00:00Z"
+        }
+      ],
+      "createdAt": "2026-11-24T14:00:00Z",
+      "updatedAt": "2026-11-27T16:00:00Z"
+    },
+    {
+      "id": "3b518d27-3b81-4080-8b7b-806f617df39c",
+      "campaignId": "d5651e58-ff32-517f-a91f-439836803679",
+      "serviceId": "07a8b150-e7ff-4cea-8f93-c6b15b064d27",
+      "creatorProfileId": "50bd30b1-1ef7-4412-b68d-b50f70f40bd9",
+      "requesterProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
+      "status": "negotiating",
+      "amountPen": 1200,
+      "message": "Verano 2027: nos gustaría contar tu historia de emprendimiento con Andina.",
+      "history": [
+        {
+          "from": null,
+          "to": "draft",
+          "actorProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
+          "note": null,
+          "at": "2026-11-28T09:00:00Z"
+        },
+        {
+          "from": "draft",
+          "to": "sent",
+          "actorProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
+          "note": null,
+          "at": "2026-11-28T09:01:00Z"
+        },
+        {
+          "from": "sent",
+          "to": "negotiating",
+          "actorProfileId": "50bd30b1-1ef7-4412-b68d-b50f70f40bd9",
+          "note": "Propongo S/ 1,200 por un paquete con 2 stories.",
+          "at": "2026-11-29T12:30:00Z"
+        }
+      ],
+      "createdAt": "2026-11-28T09:00:00Z",
+      "updatedAt": "2026-11-29T12:30:00Z"
+    },
+    {
+      "id": "222de693-78ea-4aff-9439-18f72727383b",
+      "campaignId": "d5651e58-ff32-517f-a91f-439836803679",
+      "serviceId": null,
+      "creatorProfileId": "97d963be-ecca-421e-8784-9d56feb08e31",
+      "requesterProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
+      "status": "sent",
+      "amountPen": 800,
+      "message": "Propuesta abierta: contenido tech-snack para Verano 2027, cuéntanos tu tarifa.",
+      "history": [
+        {
+          "from": null,
+          "to": "draft",
+          "actorProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
+          "note": null,
+          "at": "2026-11-30T10:00:00Z"
+        },
+        {
+          "from": "draft",
+          "to": "sent",
+          "actorProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
+          "note": null,
+          "at": "2026-11-30T10:01:00Z"
+        }
+      ],
+      "createdAt": "2026-11-30T10:00:00Z",
+      "updatedAt": "2026-11-30T10:01:00Z"
+    },
+    {
+      "id": "b7660de0-37b6-4cd4-a8e5-f42f6befe5bb",
+      "campaignId": "d5651e58-ff32-517f-a91f-439836803679",
+      "serviceId": "433aed8c-0163-4b07-8323-c66f03a2ded0",
+      "creatorProfileId": "a59183e8-1b56-405a-beb6-3f2341a3b782",
+      "requesterProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
+      "status": "rejected",
+      "amountPen": 4426,
+      "message": "Verano 2027: publicación patrocinada de snacks.",
+      "history": [
+        {
+          "from": null,
+          "to": "draft",
+          "actorProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
+          "note": null,
+          "at": "2026-11-26T09:00:00Z"
+        },
+        {
+          "from": "draft",
+          "to": "sent",
+          "actorProfileId": "716609b8-f757-4303-b401-64e4414ac24c",
+          "note": null,
+          "at": "2026-11-26T09:01:00Z"
+        },
+        {
+          "from": "sent",
+          "to": "rejected",
+          "actorProfileId": "a59183e8-1b56-405a-beb6-3f2341a3b782",
+          "note": "Por ahora no tomo campañas de snacks.",
+          "at": "2026-11-27T10:00:00Z"
+        }
+      ],
+      "createdAt": "2026-11-26T09:00:00Z",
+      "updatedAt": "2026-11-27T10:00:00Z"
     }
   ],
   "notifications": [
@@ -144,6 +402,83 @@
       },
       "readAt": null,
       "createdAt": "2026-11-16T23:00:00Z"
+    },
+    {
+      "id": "7a75edc3-2860-44fa-822d-b697df02b2d7",
+      "userId": "97da2849-d73e-4438-9907-d090402c802d",
+      "kind": "match_created",
+      "payload": {
+        "matchId": "a9cca7f8-82b9-43a3-94e8-2ad839f1297b",
+        "profileId": "6ee17d47-c5b5-40fb-9445-430b240c1b87"
+      },
+      "readAt": "2026-11-23T14:00:00Z",
+      "createdAt": "2026-11-23T12:00:00Z"
+    },
+    {
+      "id": "7dd73042-8d1f-4b81-96b6-116b6fafb093",
+      "userId": "97da2849-d73e-4438-9907-d090402c802d",
+      "kind": "quote_status_changed",
+      "payload": {
+        "quoteId": "d0c34ffa-9215-461c-8b40-f40714fe3754",
+        "to": "accepted"
+      },
+      "readAt": "2026-11-22T16:00:00Z",
+      "createdAt": "2026-11-22T15:00:00Z"
+    },
+    {
+      "id": "9ffbf18a-0b44-47b6-b8cd-847fb90e0d0a",
+      "userId": "97da2849-d73e-4438-9907-d090402c802d",
+      "kind": "quote_status_changed",
+      "payload": {
+        "quoteId": "b7660de0-37b6-4cd4-a8e5-f42f6befe5bb",
+        "to": "rejected"
+      },
+      "readAt": "2026-11-27T12:00:00Z",
+      "createdAt": "2026-11-27T10:00:00Z"
+    },
+    {
+      "id": "a77a2446-9139-4f7e-9a69-ec83514b65de",
+      "userId": "97da2849-d73e-4438-9907-d090402c802d",
+      "kind": "quote_status_changed",
+      "payload": {
+        "quoteId": "2ccc2607-8935-4b4e-8fab-1ca8ec6ade19",
+        "to": "accepted"
+      },
+      "readAt": null,
+      "createdAt": "2026-11-27T16:00:00Z"
+    },
+    {
+      "id": "858232d3-1b60-4193-a7ef-606c355c0e4d",
+      "userId": "97da2849-d73e-4438-9907-d090402c802d",
+      "kind": "message_received",
+      "payload": {
+        "matchId": "a9cca7f8-82b9-43a3-94e8-2ad839f1297b",
+        "messageId": "03199bee-bc29-4938-af4b-bd6bfbd4248c"
+      },
+      "readAt": null,
+      "createdAt": "2026-11-28T17:00:00Z"
+    },
+    {
+      "id": "87f2026f-62f9-465f-9d89-f7ef2658bdc4",
+      "userId": "97da2849-d73e-4438-9907-d090402c802d",
+      "kind": "quote_status_changed",
+      "payload": {
+        "quoteId": "3b518d27-3b81-4080-8b7b-806f617df39c",
+        "to": "negotiating"
+      },
+      "readAt": null,
+      "createdAt": "2026-11-29T12:30:00Z"
+    },
+    {
+      "id": "1b5d7231-b883-4f14-8c4f-06c51102827b",
+      "userId": "5b8c1f3e-2a7d-4e6b-9c41-7f0e3d2a9b16",
+      "kind": "message_received",
+      "payload": {
+        "matchId": "64e5a0c0-903b-4eec-acf6-4558153381f6",
+        "messageId": "83537af3-cf41-4aab-b287-a303710beef4"
+      },
+      "readAt": null,
+      "createdAt": "2026-11-30T14:00:00Z"
     }
   ],
   "campaigns": [
@@ -173,9 +508,9 @@
       "budgetPen": 15000,
       "targetNiches": ["gastronomia", "fitness"],
       "targetCities": ["lima", "arequipa"],
-      "status": "draft",
+      "status": "active",
       "createdAt": "2026-11-20T15:00:00Z",
-      "updatedAt": "2026-11-20T15:00:00Z"
+      "updatedAt": "2026-11-30T15:00:00Z"
     }
   ]
 }
