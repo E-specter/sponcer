@@ -5,7 +5,9 @@ import { DomainError } from '../../../../../shared/errors';
 import { err } from '../../../../../shared/result';
 import { registerEndpoint } from '../../../../../shared/http/register-endpoint';
 import type {
+  GetMediaKit,
   GetProfile,
+  SetMediaKitVisibility,
   ManageServices,
   AdminAddProfile,
   AdminListRemovals,
@@ -18,6 +20,8 @@ export interface ProfilesUseCases {
   getProfile: GetProfile;
   updateDeclared: UpdateDeclaredData;
   putServices: ManageServices;
+  getMediaKit: GetMediaKit;
+  setMediaKitVisibility: SetMediaKitVisibility;
   requestRemoval: RequestProfileRemoval;
   adminListRemovals: AdminListRemovals;
   adminReviewRemoval: AdminReviewRemoval;
@@ -41,6 +45,13 @@ export function createProfilesRouter(uc: ProfilesUseCases): Router {
   registerEndpoint(router, api.putServices, ({ params, body, user }) =>
     uc.putServices(user.userId, params.profileId, body.services),
   );
+  registerEndpoint(router, api.setMediaKitVisibility, ({ params, body, user }) =>
+    uc.setMediaKitVisibility(user.userId, params.profileId, body.public),
+  );
+  registerEndpoint(router, api.getMediaKit, async ({ params }) => {
+    const handle = IgHandle.safeParse(params.handle);
+    return handle.success ? uc.getMediaKit(handle.data) : invalidHandle();
+  });
   registerEndpoint(router, api.requestRemoval, async ({ params, body, user }) => {
     const handle = IgHandle.safeParse(params.handle);
     return handle.success

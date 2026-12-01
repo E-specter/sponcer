@@ -7,6 +7,9 @@ import { loadEnv } from './config/env';
 
 const OK = constants.HTTP_STATUS_OK;
 const CREATED_RANGE = 299;
+const BAD_REQUEST = constants.HTTP_STATUS_BAD_REQUEST;
+const FORBIDDEN = constants.HTTP_STATUS_FORBIDDEN;
+const NOT_FOUND = constants.HTTP_STATUS_NOT_FOUND;
 const NEW_HANDLE = 'nuevo.smoke.demo';
 
 const byHandle = (h: string) => fixtureProfiles.find((p) => p.snapshot.handle === h)!;
@@ -117,6 +120,33 @@ describe('composeApp (humo de integración, modo mock)', () => {
       to: 'accepted',
     });
     expect(moved.body.status).toBe('accepted');
+  });
+
+  it('media kit: solo el dueño de un creator lo publica; el público lo lee sin sesión', async () => {
+    const handle = creator.snapshot.handle;
+    const kit = () => request(app).get(`/api/v1/media-kit/${handle}`);
+    expect((await kit()).status).toBe(NOT_FOUND);
+    const path = `/api/v1/profiles/${creator.id}/media-kit`;
+    expect((await post(path, { public: true }, brandOwner)).status).toBe(FORBIDDEN);
+    expect(
+      (await post(`/api/v1/profiles/${brand.id}/media-kit`, { public: true }, brandOwner)).status,
+    ).toBe(BAD_REQUEST);
+    expect((await post(path, { public: true })).body).toEqual({ public: true });
+    const res = await kit();
+    expect(res.status).toBe(OK);
+    expect(res.body.card.handle).toBe(handle);
+    expect(JSON.stringify(res.body)).not.toMatch(/email|@.+\./);
+    expect((await get(`/api/v1/profiles/${handle}`)).body.mediaKitPublic).toBe(true);
+    await post(path, { public: false });
+    expect((await kit()).status).toBe(NOT_FOUND);
+  });
+
+  it('métricas de campañas: solo la marca propia', async () => {
+    const path = (id: string) => `/api/v1/campaign-metrics?profileId=${id}`;
+    expect((await get(path(brand.id), demoUser.id)).status).toBe(FORBIDDEN);
+    const res = await get(path(demoBrand.id), demoUser.id);
+    expect(res.status).toBe(OK);
+    expect(res.body.totals.campaigns).toBe(res.body.campaigns.length);
   });
 
   it('reclamo de un handle nuevo -> verified', async () => {

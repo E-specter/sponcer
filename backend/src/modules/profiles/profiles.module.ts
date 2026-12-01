@@ -17,6 +17,7 @@ import {
 import { makeAdminAddProfile } from './application/use-cases/admin-add-profile';
 import { makeClaimProfile } from './application/use-cases/claim-profile';
 import { makeGetProfile } from './application/use-cases/get-profile';
+import { makeGetMediaKit, makeSetMediaKitVisibility } from './application/use-cases/media-kit';
 import { makeProfileQueries } from './application/use-cases/profile-queries';
 import { makePutServices } from './application/use-cases/put-services';
 import { makeRequestRemoval } from './application/use-cases/request-removal';
@@ -125,6 +126,8 @@ export function createProfilesModule(deps: {
         assembler,
         bus: deps.bus,
       }),
+      getMediaKit: makeGetMediaKit({ reader: a.profiles, assembler }),
+      setMediaKitVisibility: makeSetMediaKitVisibility({ reader: a.profiles, writer: a.profiles }),
       putServices: makePutServices({ reader: a.profiles, services: a.services }),
       requestRemoval: makeRequestRemoval({
         reader: a.profiles,

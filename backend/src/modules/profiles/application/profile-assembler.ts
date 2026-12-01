@@ -38,6 +38,7 @@ export function createProfileAssembler(d: Deps): ProfileAssembler {
         declared: p.declared,
         classification: await d.classifications.getByProfileId(p.id),
         services: await d.services.list(p.id),
+        mediaKitPublic: p.mediaKitPublic ?? false,
         isOwner: viewerUserId !== null && p.ownerUserId === viewerUserId,
       };
     },

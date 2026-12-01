@@ -18,6 +18,8 @@ export interface Profile {
   status: ProfileStatus;
   ownerUserId: string | null;
   declared: Declared | null;
+  /** Media kit público publicado por el dueño (solo creator); ausente = false. */
+  mediaKitPublic?: boolean;
 }
 
 export const isRemoved = (p: Profile): boolean => p.status === 'removed';
