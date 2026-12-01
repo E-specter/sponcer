@@ -89,6 +89,10 @@ export interface MockState {
   claims: ClaimRecord[];
   removals: MockRemoval[];
   admins: AdminEntry[];
+  /** Perfiles asignados por un admin sin verificación del titular (F9). */
+  simulated: string[];
+  /** Ingestas hechas en esta sesión del mock (consumo de Apify simulado). */
+  ingestions: number;
 }
 
 const MS_PER_DAY = 86_400_000;
@@ -153,6 +157,8 @@ export function state(): MockState {
     quotes: structuredClone(fixtureSocial.quotes),
     notifications: structuredClone(fixtureSocial.notifications),
     claims: [],
+    simulated: [],
+    ingestions: 0,
     // El administrador de arranque (ADMIN_EMAILS) no se puede quitar desde la app.
     admins: [{ email: 'demo@sponcer.local', source: 'env', grantedAt: null, grantedBy: null }],
     removals: SEED_REMOVALS.map(({ index, email, reason }, i) => ({
@@ -266,7 +272,10 @@ export const toCard = (p: FixtureProfile): ProfileCard => ({
   sector: p.declared?.role === 'brand' ? p.declared.sector : null,
   minServicePricePen: minPrice(p),
   budgetMaxPen: budgetMax(p),
+  simulatedClaim: state().simulated.includes(p.id),
 });
+
+const MAX_RECENT_POSTS = 12;
 
 export function classify(p: FixtureProfile): Classification {
   return {
@@ -300,6 +309,10 @@ export function toDetail(p: FixtureProfile, userId: string): ProfileDetail {
     services: p.services,
     isOwner: p.ownerUserId === userId,
     mediaKitPublic: state().mediaKits.includes(p.id),
+    recentPosts: [...s.posts]
+      .sort((a, b) => b.postedAt.localeCompare(a.postedAt))
+      .slice(0, MAX_RECENT_POSTS),
+    simulatedClaim: state().simulated.includes(p.id),
   };
 }
 

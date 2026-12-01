@@ -1,0 +1,64 @@
+---
+import type { ProfileDetail } from '@sponcer/contracts';
+import { formatCount, formatDate, formatPercent, formatRelative } from '../../../lib/labels';
+
+interface Props {
+  posts: ProfileDetail['recentPosts'];
+  followers: number;
+}
+const { posts, followers } = Astro.props;
+const PERCENT = 100;
+const EXCERPT = 160;
+const TYPE_LABEL = { image: 'Foto', video: 'Video', carousel: 'Carrusel' } as const;
+const excerpt = (t: string) => (t.length > EXCERPT ? `${t.slice(0, EXCERPT).trimEnd()}…` : t);
+// Interacción de la publicación sobre los seguidores del perfil.
+const rate = (likes: number, comments: number) =>
+  followers > 0 ? formatPercent(((likes + comments) / followers) * PERCENT) : null;
+---
+
+<section class="card stack" aria-labelledby="publicaciones">
+  <h2 id="publicaciones">Publicaciones recientes</h2>
+  {
+    posts.length === 0 ? (
+      <p class="muted">Aún no tenemos publicaciones de esta cuenta. Se muestran cuando se ingiere el perfil.</p>
+    ) : (
+      <>
+        <p class="muted small">Leídas de Instagram · solo texto y cifras, sin imágenes.</p>
+        <ul class="stack" role="list">
+          {posts.map((post) => (
+            <li class="stack post-item">
+              <p class="row small">
+                <span class="tag">{TYPE_LABEL[post.type]}</span>
+                <time datetime={post.postedAt} title={formatDate(post.postedAt)}>
+                  {formatRelative(post.postedAt)}
+                </time>
+              </p>
+              <p>{post.caption ? excerpt(post.caption) : 'Sin texto.'}</p>
+              {post.hashtags.length > 0 && (
+                <p class="small muted">{post.hashtags.map((h) => `#${h.replace(/^#/, '')}`).join(' ')}</p>
+              )}
+              <dl class="pcard-metrics">
+                <div><dt>Me gusta:</dt><dd>{formatCount(post.likes)}</dd></div>
+                <div><dt>Comentarios:</dt><dd>{formatCount(post.comments)}</dd></div>
+                {post.views !== null && <div><dt>Vistas:</dt><dd>{formatCount(post.views)}</dd></div>}
+                {rate(post.likes, post.comments) && (
+                  <div><dt>Interacción:</dt><dd>{rate(post.likes, post.comments)}</dd></div>
+                )}
+              </dl>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+</section>
+
+<style>
+  .post-item {
+    padding-block: 0.75rem;
+    border-top: 1px solid var(--border, #d9d9e3);
+  }
+  .post-item:first-child {
+    border-top: 0;
+  }
+</style>
