@@ -3,7 +3,17 @@ import { MAX_BULK_QUOTES, type FeedItem, type ProfileSummary } from '@sponcer/co
 import { Alert } from '../../../components/ui/Alert';
 import { SearchField } from '../../../components/ui/SearchField';
 import { messageOf } from '../../../components/ui/errors';
-import { NICHE_LABEL, formatCount } from '../../../lib/labels';
+import { ProfileCard } from '../../../components/ui/ProfileCard';
+import { Chip } from '../../../components/ui/Chip';
+import {
+  CITY_LABEL,
+  NICHE_LABEL,
+  REASON_LABEL,
+  TIER_LABEL,
+  formatCount,
+  formatPercent,
+} from '../../../lib/labels';
+import { loadSuggestions } from '../api/campaigns';
 import { loadFeed } from '../../discover/api/feed';
 import { EMPTY_FILTERS } from '../../discover/islands/filters.store';
 import QuoteComposer from './QuoteComposer';
@@ -24,6 +34,18 @@ export default function CampaignQuotePicker({ brand, campaignId, active }: Props
   const [chosen, setChosen] = useState<Record<string, ProfileSummary>>({});
   const [error, setError] = useState<string | null>(null);
   const [composing, setComposing] = useState(false);
+  const [suggested, setSuggested] = useState<FeedItem[] | null>(null);
+
+  useEffect(() => {
+    if (!active) return;
+    (async () => {
+      try {
+        setSuggested(await loadSuggestions(campaignId, brand.id));
+      } catch {
+        setSuggested([]);
+      }
+    })();
+  }, [brand.id, campaignId, active]);
 
   useEffect(() => {
     if (!active) return;
@@ -63,6 +85,57 @@ export default function CampaignQuotePicker({ brand, campaignId, active }: Props
   return (
     <section className="stack" aria-labelledby="cotizar-influencers">
       <h2 id="cotizar-influencers">Cotizar a influencers</h2>
+      {!composing && suggested && suggested.length > 0 && (
+        <section className="stack" aria-labelledby="sugeridos">
+          <h3 id="sugeridos">Sugeridos para esta campaña</h3>
+          <p className="muted small">
+            Influencers que encajan con los nichos y ciudades objetivo y aún no cotizaste.
+          </p>
+          <ul className="stack suggest-grid">
+            {suggested.map(({ card, reasons }) => (
+              <li key={card.id}>
+                <ProfileCard
+                  id={`sug-${card.id}`}
+                  name={card.fullName || `@${card.handle}`}
+                  subtitle={`${card.city ? `${CITY_LABEL[card.city]} · ` : ''}@${card.handle}`}
+                  imageUrl={card.profilePicUrl}
+                  faceFocus
+                  provenance="Influencer · Instagram"
+                  niches={card.niches.map((n) => (
+                    <Chip key={n}>{NICHE_LABEL[n]}</Chip>
+                  ))}
+                  metrics={[
+                    { label: 'Tamaño', value: TIER_LABEL[card.tier] },
+                    { label: 'Seguidores', value: formatCount(card.followers) },
+                    { label: 'Interacción', value: formatPercent(card.engagementRate) },
+                  ]}
+                  reason={
+                    reasons.length > 0
+                      ? `Por qué encaja: ${reasons.map((r) => REASON_LABEL[r]).join(' · ')}`
+                      : undefined
+                  }
+                  actions={
+                    <>
+                      <button
+                        type="button"
+                        className={card.id in chosen ? 'btn btn-secondary' : 'btn'}
+                        aria-pressed={card.id in chosen}
+                        disabled={!(card.id in chosen) && selected.length >= MAX_BULK_QUOTES}
+                        onClick={() => toggle(card)}
+                      >
+                        {card.id in chosen ? 'Quitar de la selección' : 'Cotizar'}
+                      </button>
+                      <a className="btn btn-text" href={`/perfil/${card.handle}`}>
+                        Ver perfil
+                      </a>
+                    </>
+                  }
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {!composing && (
         <>
           <SearchField

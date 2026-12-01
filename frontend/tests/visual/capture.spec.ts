@@ -60,6 +60,8 @@ interface Screen {
   as?: 'creator' | 'brand';
   /** Usuario recién llegado (registro pendiente). */
   fresh?: boolean;
+  /** Texto exacto que se pulsa tras hidratar (pestaña o resumen desplegable). */
+  click?: string;
 }
 
 const SCREENS: Screen[] = [
@@ -81,6 +83,9 @@ const SCREENS: Screen[] = [
   { name: 'registro', path: '/registro', fresh: true },
   { name: 'campanas', path: '/campanas', as: 'brand' },
   { name: 'campana-detalle', path: `/campanas/${campaignId}`, as: 'brand' },
+  { name: 'campanas-metricas', path: '/campanas', as: 'brand', click: 'Métricas' },
+  { name: 'mediakit', path: '/mediakit/sofi.moda.demo' },
+  { name: 'panel-mediakit', path: '/panel', as: 'creator', click: 'Media kit público' },
   { name: 'visibilidad-marca', path: '/visibilidad', as: 'brand' },
   { name: 'visibilidad-influencer', path: '/visibilidad', as: 'creator' },
 ];
@@ -182,6 +187,7 @@ VIEWPORTS.forEach(({ width, height }) => {
       }
       await page.goto(screen.path);
       await waitHydrated(page);
+      if (screen.click) await page.getByText(screen.click, { exact: true }).click();
       await page.waitForLoadState('networkidle');
       // La barra de desarrollo de Astro tapa contenido en la captura.
       await page.addStyleTag({ content: 'astro-dev-toolbar { display: none !important; }' });

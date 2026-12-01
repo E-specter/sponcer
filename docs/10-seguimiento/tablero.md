@@ -1,7 +1,7 @@
 ---
 responsable: leader
 estado: vivo
-ultima_actualizacion: 2026-11-25
+ultima_actualizacion: 2026-12-01
 ---
 
 # Tablero de tareas
@@ -45,3 +45,15 @@ Estados: `pendiente` · `en progreso` · `en audit` · `hecho` · `bloqueado`. C
 | F5-FE | Búsqueda y ciudad, paginación, página de exclusiones, acceso demo, IP del cliente en el BFF | F5 | dev-frontend | Esteban | hecho | [ADR-007](../02-arquitectura/adr/ADR-007-demo-publica.md) |
 | F5-DEMO | Túneles de Cloudflare, cuentas demo y guía de demo pública | F5 | dev-backend | Eduard | hecho | [ADR-007](../02-arquitectura/adr/ADR-007-demo-publica.md) |
 | F5-QA | Auditoría F5: 911 tests backend, E2E 3 navegadores (209/213, 4 saltos por motor), visual 24/24 | F5 | audit | Mariana | hecho | [reporte](../07-pruebas/reportes/2026-11-25-f5-features.md) |
+| F6-01 | Usuarios reales: correo con Brevo, invitaciones, administradores en la app, alta por @handle (ADR-008) | F6 | dev-backend / dev-frontend | Eduard / Mariana / Esteban | hecho (v1.3.0) | [auditoría](../07-pruebas/reportes/2026-11-25-f6-auditoria.md) |
+| F6-02 | Protección de ramas y flujo por PR | F6 | leader | Eduard | hecho | [protección](../06-desarrollo/proteccion-ramas.md) |
+| F7-01 | Cuentas Empresa e Influencer y registro completo (RF-16) | F7 | dev-backend / dev-frontend | Eduard / Mariana / Esteban | hecho (v1.4.0) | [ADR-009](../02-arquitectura/adr/ADR-009-empresas-campanas-visibilidad.md) |
+| F7-02 | Campañas y cotización múltiple sin match (RF-14) | F7 | dev-backend / dev-frontend | Mariana / Esteban | hecho (v1.4.0) | [RF-14](../01-requerimientos/RF-14.md) |
+| F7-03 | Visibilidad: interesados y visitas (RF-15) | F7 | dev-data / dev-frontend | Leyla / Esteban | hecho (v1.4.0) | [RF-15](../01-requerimientos/RF-15.md) |
+| F7-A | Auditoría F7 (1 alto y 5 medios corregidos) | F7 | audit | Mariana | hecho (aprobado) | [auditoría](../07-pruebas/reportes/2026-11-27-f7-auditoria.md) |
+| FF-01 | Pulido visual de la ruta de la demo | Final | dev-frontend | Esteban | hecho (v1.5.0) | — |
+| FF-02 | Datos de demo con historia (campañas, visitas, interesados) | Final | dev-backend | Mariana | hecho (v1.5.0) | — |
+| FF-03 | Sugeridos por campaña y avisos de visibilidad | Final | dev-data / dev-backend | Leyla / Esteban | hecho (v1.5.0) | [RF-14](../01-requerimientos/RF-14.md), [RF-15](../01-requerimientos/RF-15.md) |
+| FF-04 | Métricas de campañas y media kit compartible (RF-17) | Final | dev-backend / dev-frontend | Mariana / Eduard / Esteban | hecho (v1.5.0) | [RF-17](../01-requerimientos/RF-17.md) |
+| FF-05 | README, documentación, guion de demo, fichas y deck | Final | leader | Eduard | hecho (v1.5.0) | [README](../../README.md) |
+| F8-01 | Prueba con cuentas reales de Instagram (si alcanza el tiempo) | F8 | dev-data | Eduard / Leyla | hecho parcial: 1 ficha real (@interbank) y hallazgo de calibración | [ADR-001](../02-arquitectura/adr/ADR-001-ingesta-instagram.md) |

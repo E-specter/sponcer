@@ -7,7 +7,7 @@ import { Skeleton } from '../../../components/ui/States';
 import { Tag } from '../../../components/ui/Tag';
 import { callBff } from '../../../lib/api/bff';
 import { listNotifications } from '../../notifications/api/notifications';
-import { KIND_TEXT, hrefFor } from '../../notifications/notification-text';
+import { textFor, hrefFor } from '../../notifications/notification-text';
 import { CITY_LABEL, NICHE_LABEL } from '../../../lib/labels';
 import { activeDetail } from '../../../lib/state/active-detail';
 import { useActiveProfile } from '../../../lib/state/use-active-profile';
@@ -125,7 +125,7 @@ export default function ContextPanel({ profiles }: { profiles: ProfileSummary[] 
         <ul className="news">
           {news.map((n) => (
             <li key={n.id}>
-              <span>{KIND_TEXT[n.kind]}</span>
+              <span>{textFor(n)}</span>
               <a className="btn btn-secondary" href={hrefFor(n)}>
                 {n.kind === 'message_received' ? 'Responder' : 'Abrir'}
               </a>

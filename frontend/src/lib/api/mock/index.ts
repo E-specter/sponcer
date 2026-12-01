@@ -583,6 +583,102 @@ const handlers: Handlers = {
     return withStats(c);
   },
 
+  campaignSuggestions: ({ userId, params, query }) => {
+    const brand = ownBrand(userId, query.profileId);
+    const c = campaignOf(params.campaignId);
+    if (c.brandProfileId !== brand.id) return fail('FORBIDDEN', 'La campaña no es de tu marca');
+    const quoted = new Set(
+      state()
+        .quotes.filter((q) => q.campaignId === c.id && isOpenQuote(q))
+        .map((q) => q.creatorProfileId),
+    );
+    // Como el real: todo el feed reordenado por coincidencias con nichos y ciudades objetivo.
+    const hits = (p: typeof brand) => {
+      const card = toCard(p);
+      return (
+        Number(card.niches.some((n) => c.targetNiches.includes(n))) +
+        Number(!!card.city && c.targetCities.includes(card.city))
+      );
+    };
+    return state()
+      .profiles.filter((p) => p.role === 'creator' && p.status !== 'removed' && !quoted.has(p.id))
+      .map((p) => ({ h: hits(p), item: scoreFor(brand, p) }))
+      .sort((a, b) => b.h - a.h || b.item.score - a.item.score)
+      .slice(0, query.limit)
+      .map((x) => x.item);
+  },
+
+  campaignMetrics: ({ userId, query }) => {
+    ownBrand(userId, query.profileId);
+    const campaigns = state()
+      .campaigns.filter((c) => c.brandProfileId === query.profileId)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map((c) => {
+        const { stats } = withStats(c);
+        const quotes = state().quotes.filter((q) => q.campaignId === c.id);
+        const won = quotes.filter((q) => q.status === 'accepted' || q.status === 'completed');
+        const decided = won.length + quotes.filter((q) => q.status === 'rejected').length;
+        return {
+          campaign: { id: c.id, name: c.name, kind: c.kind, status: c.status },
+          budgetPen: c.budgetPen,
+          committedPen: stats.committedPen,
+          quotes: stats.quotes,
+          byStatus: stats.byStatus,
+          acceptanceRate: decided ? won.length / decided : null,
+          creatorsQuoted: new Set(quotes.map((q) => q.creatorProfileId)).size,
+          estimatedReach: [...new Set(won.map((q) => q.creatorProfileId))].reduce(
+            (sum, id) => sum + findProfile(id).snapshot.followers,
+            0,
+          ),
+        };
+      });
+    const sum = (f: (m: (typeof campaigns)[number]) => number) =>
+      campaigns.reduce((t, m) => t + f(m), 0);
+    const byStatus: Record<string, number> = {};
+    campaigns.forEach((m) =>
+      Object.entries(m.byStatus).forEach(([k, n]) => (byStatus[k] = (byStatus[k] ?? 0) + n)),
+    );
+    const decided = (byStatus.accepted ?? 0) + (byStatus.completed ?? 0) + (byStatus.rejected ?? 0);
+    return {
+      totals: {
+        campaigns: campaigns.length,
+        budgetPen: sum((m) => m.budgetPen ?? 0),
+        committedPen: sum((m) => m.committedPen),
+        quotes: sum((m) => m.quotes),
+        byStatus,
+        acceptanceRate: decided
+          ? ((byStatus.accepted ?? 0) + (byStatus.completed ?? 0)) / decided
+          : null,
+        creatorsQuoted: sum((m) => m.creatorsQuoted),
+        estimatedReach: sum((m) => m.estimatedReach),
+      },
+      campaigns,
+    };
+  },
+
+  getMediaKit: ({ params }) => {
+    const p = findByHandle(params.handle);
+    if (!p || p.role !== 'creator' || p.status === 'removed' || !state().mediaKits.includes(p.id))
+      return fail('NOT_FOUND', 'Media kit no encontrado');
+    const { ingested, services } = toDetail(p, '');
+    const { followers, postsCount, isVerified, externalUrl, fetchedAt } = ingested;
+    return {
+      card: toCard(p),
+      ingested: { followers, postsCount, isVerified, externalUrl, fetchedAt },
+      services,
+      updatedAt: fetchedAt,
+    };
+  },
+
+  setMediaKitVisibility: ({ userId, params, body }) => {
+    const p = ownProfile(userId, params.profileId);
+    if (p.role !== 'creator')
+      return fail('VALIDATION_ERROR', 'Solo los creadores tienen media kit');
+    const kits = state().mediaKits.filter((id) => id !== p.id);
+    state().mediaKits = body.public ? [...kits, p.id] : kits;
+    return { public: body.public };
+  },
+
   visibilitySummary: ({ userId, query }) => {
     ownProfile(userId, query.profileId);
     const interests = receivedInterests(query.profileId);

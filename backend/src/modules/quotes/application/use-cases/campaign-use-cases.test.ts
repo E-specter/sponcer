@@ -84,7 +84,7 @@ describe('campañas', () => {
     expect(mine.ok && mine.value.items.map((c) => [c.id, c.stats.quotes])).toEqual([
       [GENERAL.id, 1],
     ]);
-    const drafts = await list(demoUser.id, andina.id, { limit: PAGE, status: 'active' });
+    const drafts = await list(demoUser.id, andina.id, { limit: PAGE, status: 'draft' });
     expect(drafts.ok && drafts.value.items).toEqual([]);
     const other = await list(demoUser.id, kallpa.id, { limit: PAGE });
     expect(!other.ok && other.error.code).toBe('FORBIDDEN');

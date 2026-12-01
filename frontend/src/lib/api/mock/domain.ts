@@ -76,6 +76,8 @@ export interface MockView {
 export interface MockState {
   campaigns: FixtureSocial['campaigns'];
   views: MockView[];
+  /** Perfiles creator con el media kit publicado. */
+  mediaKits: string[];
   /** Registros completados en esta sesión del mock (usuario -> cuenta). */
   registrations: Record<string, Account>;
   profiles: FixtureProfile[];
@@ -128,6 +130,9 @@ export function state(): MockState {
   globalThis.__sponcerMock ??= {
     campaigns: structuredClone(fixtureSocial.campaigns),
     registrations: {},
+    mediaKits: fixtureProfiles
+      .filter((p) => p.snapshot.handle === 'sofi.moda.demo')
+      .map((p) => p.id),
     views: SEED_VIEWS.flatMap(([viewer, viewed, days]) => {
       const id = (h: string) => fixtureProfiles.find((p) => p.snapshot.handle === h)?.id;
       const [viewerProfileId, viewedProfileId] = [id(viewer), id(viewed)];
@@ -294,6 +299,7 @@ export function toDetail(p: FixtureProfile, userId: string): ProfileDetail {
     classification: classify(p),
     services: p.services,
     isOwner: p.ownerUserId === userId,
+    mediaKitPublic: state().mediaKits.includes(p.id),
   };
 }
 

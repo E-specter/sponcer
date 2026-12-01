@@ -18,3 +18,6 @@ export const putServices = (profileId: string, body: z.input<typeof PutServicesR
   callBff('putServices', { params: { profileId }, body });
 
 export const register = (body: RegisterRequest) => callBff('register', { body });
+
+export const setMediaKitVisibility = (profileId: string, isPublic: boolean) =>
+  callBff('setMediaKitVisibility', { params: { profileId }, body: { public: isPublic } });

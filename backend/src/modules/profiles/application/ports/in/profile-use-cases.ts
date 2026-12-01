@@ -1,5 +1,6 @@
 import type {
   Declared,
+  MediaKit,
   ProfileDetail,
   ProfileRole,
   RemovalRequestItem,
@@ -24,6 +25,12 @@ export type ManageServices = (
   profileId: string,
   services: ServiceInput[],
 ) => R<Service[]>;
+export type SetMediaKitVisibility = (
+  userId: string,
+  profileId: string,
+  isPublic: boolean,
+) => R<{ public: boolean }>;
+export type GetMediaKit = (handle: string) => R<MediaKit>;
 export type RequestProfileRemoval = (
   handle: string,
   email: string,

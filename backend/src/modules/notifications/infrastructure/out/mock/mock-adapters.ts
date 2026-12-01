@@ -15,6 +15,16 @@ export function createMockNotificationRepository(): NotificationRepository {
       if (byId.has(n.id)) throw new DomainError('CONFLICT', 'Ya existe un registro con esos datos');
       byId.set(n.id, n);
     },
+    exists: async (userId, kind, payload) =>
+      [...byId.values()].some(
+        (n) =>
+          n.userId === userId &&
+          n.kind === kind &&
+          Object.entries(payload).every(([k, v]) => n.payload[k] === v),
+      ),
+    deleteByActorProfile: async (profileId) => {
+      for (const [id, n] of byId) if (n.payload.profileId === profileId) byId.delete(id);
+    },
     findById: async (id) => byId.get(id) ?? null,
     async listByUser(userId, offset, limit) {
       const mine = [...byId.values()]

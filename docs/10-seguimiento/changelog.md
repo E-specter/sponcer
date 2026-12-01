@@ -10,6 +10,21 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones c
 
 ## [Sin publicar]
 
+## [1.5.0] - 2026-12-01
+
+### Añadido
+
+- Influencers sugeridos por campaña según sus nichos y ciudades objetivo (RF-14).
+- Métricas de campañas: presupuesto vs. comprometido, tasa de aceptación, cotizaciones por estado y alcance estimado.
+- Media kit público y compartible del influencer, que solo el dueño publica u oculta (RF-17).
+- Avisos cuando un perfil marca interés o visita tu ficha (RF-15).
+- README del repositorio, RF-14 a RF-17, guion de la demo y datos de demo con historia.
+- Primera ficha previa con datos reales de Instagram (F8).
+
+### Corregido
+
+- Pulido visual de la ruta de la demo en escritorio y móvil (menú, portada, barra inferior, fechas en es-PE).
+- Avisos sin duplicados y borrados al retirar una ficha por ARCO; el media kit respeta el límite por visitante.
 ## [1.4.0] - 2026-11-27
 
 ### Añadido

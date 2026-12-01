@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { api } from '@sponcer/contracts';
 import { registerEndpoint } from '../../../../../shared/http/register-endpoint';
 import type {
+  CampaignMetricsUseCase,
   CreateCampaign,
   CreateQuote,
   GetCampaign,
@@ -19,6 +20,7 @@ export interface QuotesUseCases {
   getCampaign: GetCampaign;
   createCampaign: CreateCampaign;
   updateCampaign: UpdateCampaign;
+  campaignMetrics: CampaignMetricsUseCase;
 }
 
 export function createQuotesRouter(uc: QuotesUseCases): Router {
@@ -41,6 +43,9 @@ export function createQuotesRouter(uc: QuotesUseCases): Router {
   );
   registerEndpoint(router, api.updateCampaign, ({ params, body, user }) =>
     uc.updateCampaign(user.userId, params.campaignId, body),
+  );
+  registerEndpoint(router, api.campaignMetrics, ({ query, user }) =>
+    uc.campaignMetrics(user.userId, query.profileId),
   );
   return router;
 }

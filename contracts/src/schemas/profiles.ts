@@ -137,8 +137,31 @@ export const ProfileDetail = ProfileSummary.extend({
   classification: Classification.nullable(),
   services: z.array(Service),
   isOwner: z.boolean(),
+  /** El dueño publicó su media kit en /mediakit/<handle> (solo perfiles creator). */
+  mediaKitPublic: z.boolean(),
 });
 export type ProfileDetail = z.infer<typeof ProfileDetail>;
+
+/**
+ * Media kit público y compartible de un influencer (con su autorización).
+ * Solo datos públicos de Instagram más lo que el influencer declaró en Sponcer; sin correo ni documentos.
+ */
+export const MediaKit = z.object({
+  card: ProfileCard,
+  ingested: IngestedStats.pick({
+    followers: true,
+    postsCount: true,
+    isVerified: true,
+    externalUrl: true,
+    fetchedAt: true,
+  }),
+  services: z.array(Service),
+  updatedAt: IsoDate,
+});
+export type MediaKit = z.infer<typeof MediaKit>;
+
+export const MediaKitVisibility = z.object({ public: z.boolean() });
+export type MediaKitVisibility = z.infer<typeof MediaKitVisibility>;
 
 export const RemovalRequest = z.object({
   email: z.email(),

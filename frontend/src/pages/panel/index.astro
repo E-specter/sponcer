@@ -5,6 +5,7 @@ import { getMe } from '../../lib/session';
 import { ACCOUNT_KIND_LABEL, ROLE_OF_ACCOUNT, accountName } from '../../lib/labels';
 import ClaimFlow from '../../features/panel/islands/ClaimFlow';
 import DeclaredForm from '../../features/panel/islands/DeclaredForm';
+import MediaKitShare from '../../features/panel/islands/MediaKitShare';
 import ServicesEditor from '../../features/panel/islands/ServicesEditor';
 
 const me = await getMe(Astro.locals);
@@ -20,8 +21,7 @@ const details = await Promise.all(
     <p class="eyebrow">Tu espacio / perfiles</p>
     <h1>Mi panel</h1>
     <p class="lead">
-      {kind ? `${ACCOUNT_KIND_LABEL[kind]} ${accountName(me.account, me.email)}` : me.email}
-      · Sesión: {me.email}. Aquí editas lo que declaras en Sponcer; lo ingerido de Instagram es de solo lectura.
+      {kind ? `${accountName(me.account, me.email)} (${ACCOUNT_KIND_LABEL[kind]}).` : ''} Sesión: {me.email}. Aquí editas lo que declaras en Sponcer; lo ingerido de Instagram es de solo lectura.
     </p>
   </header>
 
@@ -42,6 +42,12 @@ const details = await Promise.all(
             <summary>Datos declarados</summary>
             <DeclaredForm client:load profileId={d.id} role={d.role} initial={d.declared} />
           </details>
+          {d.role === 'creator' && (
+            <details>
+              <summary>Media kit público</summary>
+              <MediaKitShare client:load profileId={d.id} handle={d.handle} initial={d.mediaKitPublic} />
+            </details>
+          )}
           {d.role === 'creator' && (
             <details>
               <summary>Mis servicios</summary>
