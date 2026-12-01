@@ -586,23 +586,26 @@ const handlers: Handlers = {
   campaignSuggestions: ({ userId, params, query }) => {
     const brand = ownBrand(userId, query.profileId);
     const c = campaignOf(params.campaignId);
-    if (c.brandProfileId !== brand.id) return fail('NOT_FOUND', 'Campaña no encontrada');
+    if (c.brandProfileId !== brand.id) return fail('FORBIDDEN', 'La campaña no es de tu marca');
     const quoted = new Set(
       state()
-        .quotes.filter((q) => q.campaignId === c.id)
+        .quotes.filter((q) => q.campaignId === c.id && isOpenQuote(q))
         .map((q) => q.creatorProfileId),
     );
+    // Como el real: todo el feed reordenado por coincidencias con nichos y ciudades objetivo.
+    const hits = (p: typeof brand) => {
+      const card = toCard(p);
+      return (
+        Number(card.niches.some((n) => c.targetNiches.includes(n))) +
+        Number(!!card.city && c.targetCities.includes(card.city))
+      );
+    };
     return state()
       .profiles.filter((p) => p.role === 'creator' && p.status !== 'removed' && !quoted.has(p.id))
-      .filter((p) => {
-        const card = toCard(p);
-        const niche = !c.targetNiches.length || card.niches.some((n) => c.targetNiches.includes(n));
-        const city = !c.targetCities.length || (card.city && c.targetCities.includes(card.city));
-        return niche || city;
-      })
-      .map((p) => scoreFor(brand, p))
-      .sort((a, b) => b.score - a.score)
-      .slice(0, query.limit);
+      .map((p) => ({ h: hits(p), item: scoreFor(brand, p) }))
+      .sort((a, b) => b.h - a.h || b.item.score - a.item.score)
+      .slice(0, query.limit)
+      .map((x) => x.item);
   },
 
   campaignMetrics: ({ userId, query }) => {
@@ -655,7 +658,7 @@ const handlers: Handlers = {
 
   getMediaKit: ({ params }) => {
     const p = findByHandle(params.handle);
-    if (!p || p.role !== 'creator' || !state().mediaKits.includes(p.id))
+    if (!p || p.role !== 'creator' || p.status === 'removed' || !state().mediaKits.includes(p.id))
       return fail('NOT_FOUND', 'Media kit no encontrado');
     const { ingested, services } = toDetail(p, '');
     const { followers, postsCount, isVerified, externalUrl, fetchedAt } = ingested;
@@ -669,7 +672,8 @@ const handlers: Handlers = {
 
   setMediaKitVisibility: ({ userId, params, body }) => {
     const p = ownProfile(userId, params.profileId);
-    if (p.role !== 'creator') return fail('FORBIDDEN', 'Solo los creadores tienen media kit');
+    if (p.role !== 'creator')
+      return fail('VALIDATION_ERROR', 'Solo los creadores tienen media kit');
     const kits = state().mediaKits.filter((id) => id !== p.id);
     state().mediaKits = body.public ? [...kits, p.id] : kits;
     return { public: body.public };

@@ -15,12 +15,21 @@ import {
 } from '../../lib/labels';
 
 const handle = Astro.params.handle ?? '';
+// Misma IP que el BFF: sin ella el límite por IP de la API sería global.
+const clientIp =
+  Astro.request.headers.get('cf-connecting-ip') ??
+  Astro.request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+  Astro.clientAddress;
 let kit = null;
+let busy = false;
 try {
-  kit = await call('getMediaKit', { params: { handle } });
+  kit = await call('getMediaKit', { params: { handle }, clientIp });
 } catch (e) {
-  if (!(e instanceof ApiError) || e.code !== 'NOT_FOUND') throw e;
-  Astro.response.status = 404;
+  if (e instanceof ApiError && e.code === 'RATE_LIMITED') {
+    busy = true;
+    Astro.response.status = 429;
+  } else if (e instanceof ApiError && e.code === 'NOT_FOUND') Astro.response.status = 404;
+  else throw e;
 }
 const card = kit?.card;
 const name = card ? card.fullName || `@${card.handle}` : '';
@@ -30,7 +39,7 @@ const description = card
 ---
 
 <Public
-  title={kit && card ? `Media kit de ${name}` : 'Media kit no encontrado'}
+  title={kit && card ? `Media kit de ${name}` : busy ? 'Media kit no disponible por ahora' : 'Media kit no encontrado'}
   description={description}
   bare
 >
@@ -38,8 +47,10 @@ const description = card
     !kit || !card ? (
       <div class="kit">
         <section class="card">
-          <h1>Media kit no disponible</h1>
-          <p>@{handle} no publicó su media kit o no existe.</p>
+          <h1>{busy ? 'Demasiadas visitas' : 'Media kit no disponible'}</h1>
+          <p>
+            {busy ? 'Hay muchas visitas en este momento. Vuelve a intentarlo en un minuto.' : `@${handle} no publicó su media kit o no existe.`}
+          </p>
           <a class="btn" href="/">Ir a Sponcer</a>
         </section>
       </div>
@@ -71,7 +82,16 @@ const description = card
           <h2 class="sr-only" id="kit-metricas">Métricas públicas</h2>
           <dl class="kit-stats">
             <div><dt>Seguidores</dt><dd>{formatCompact(kit.ingested.followers)}</dd></div>
-            <div><dt>Interacción</dt><dd>{formatPercent(card.engagementRate)}</dd></div>
+            <div><dt>Interacción</dt><dd>
+                {card.engagementRate > 0 ? (
+                  formatPercent(card.engagementRate)
+                ) : (
+                  <>
+                    <span aria-hidden="true">—</span>
+                    <span class="sr-only">sin datos suficientes</span>
+                  </>
+                )}
+              </dd></div>
             <div><dt>Publicaciones</dt><dd>{formatCompact(kit.ingested.postsCount)}</dd></div>
             <div><dt>Tamaño</dt><dd>{TIER_LABEL[card.tier]}</dd></div>
           </dl>
