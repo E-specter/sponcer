@@ -1627,6 +1627,69 @@
                     },
                     "mediaKitPublic": {
                       "type": "boolean"
+                    },
+                    "recentPosts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "image",
+                              "video",
+                              "carousel"
+                            ]
+                          },
+                          "caption": {
+                            "type": "string"
+                          },
+                          "hashtags": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "likes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "comments": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "views": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "postedAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "caption",
+                          "hashtags",
+                          "likes",
+                          "comments",
+                          "views",
+                          "postedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "simulatedClaim": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -1641,7 +1704,9 @@
                     "classification",
                     "services",
                     "isOwner",
-                    "mediaKitPublic"
+                    "mediaKitPublic",
+                    "recentPosts",
+                    "simulatedClaim"
                   ],
                   "additionalProperties": false
                 }
@@ -2402,6 +2467,69 @@
                     },
                     "mediaKitPublic": {
                       "type": "boolean"
+                    },
+                    "recentPosts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "image",
+                              "video",
+                              "carousel"
+                            ]
+                          },
+                          "caption": {
+                            "type": "string"
+                          },
+                          "hashtags": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "likes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "comments": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "views": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "postedAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "caption",
+                          "hashtags",
+                          "likes",
+                          "comments",
+                          "views",
+                          "postedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "simulatedClaim": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -2416,7 +2544,9 @@
                     "classification",
                     "services",
                     "isOwner",
-                    "mediaKitPublic"
+                    "mediaKitPublic",
+                    "recentPosts",
+                    "simulatedClaim"
                   ],
                   "additionalProperties": false
                 }
@@ -3102,6 +3232,9 @@
                                   "declared",
                                   "instagram"
                                 ]
+                              },
+                              "simulatedClaim": {
+                                "type": "boolean"
                               }
                             },
                             "required": [
@@ -3548,6 +3681,9 @@
                                   "declared",
                                   "instagram"
                                 ]
+                              },
+                              "simulatedClaim": {
+                                "type": "boolean"
                               }
                             },
                             "required": [
@@ -3730,6 +3866,9 @@
                                   "declared",
                                   "instagram"
                                 ]
+                              },
+                              "simulatedClaim": {
+                                "type": "boolean"
                               }
                             },
                             "required": [
@@ -6707,6 +6846,69 @@
                     },
                     "mediaKitPublic": {
                       "type": "boolean"
+                    },
+                    "recentPosts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "image",
+                              "video",
+                              "carousel"
+                            ]
+                          },
+                          "caption": {
+                            "type": "string"
+                          },
+                          "hashtags": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "likes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "comments": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "views": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "postedAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "caption",
+                          "hashtags",
+                          "likes",
+                          "comments",
+                          "views",
+                          "postedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "simulatedClaim": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -6721,7 +6923,281 @@
                     "classification",
                     "services",
                     "isOwner",
-                    "mediaKitPublic"
+                    "mediaKitPublic",
+                    "recentPosts",
+                    "simulatedClaim"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RATE_LIMITED",
+                            "INVALID_TRANSITION",
+                            "UPSTREAM_ERROR",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "adminListProfiles",
+        "summary": "Inventario de perfiles con filtros (real o ficticio, rol, dueño) para administradores",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "creator",
+                "brand"
+              ]
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "real",
+                "ficticio"
+              ]
+            }
+          },
+          {
+            "name": "owned",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "profile": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "handle": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9._]{1,30}$"
+                              },
+                              "role": {
+                                "type": "string",
+                                "enum": [
+                                  "creator",
+                                  "brand"
+                                ]
+                              },
+                              "fullName": {
+                                "type": "string"
+                              },
+                              "profilePicUrl": {
+                                "nullable": true,
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "uri"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "pattern": "^\\/(?!\\/)(?!.*\\.\\.)[\\w./-]+$"
+                                  }
+                                ]
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "unclaimed",
+                                  "verified",
+                                  "removed"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "handle",
+                              "role",
+                              "fullName",
+                              "profilePicUrl",
+                              "status"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "source": {
+                            "type": "string",
+                            "enum": [
+                              "real",
+                              "ficticio"
+                            ]
+                          },
+                          "ownerEmail": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "email",
+                            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                          },
+                          "simulatedClaim": {
+                            "type": "boolean"
+                          },
+                          "niches": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "moda",
+                                "belleza",
+                                "fitness",
+                                "deportes",
+                                "gastronomia",
+                                "viajes",
+                                "tecnologia",
+                                "gaming",
+                                "musica",
+                                "entretenimiento",
+                                "educacion",
+                                "finanzas",
+                                "salud-bienestar",
+                                "familia-maternidad",
+                                "mascotas",
+                                "arte-diseno",
+                                "emprendimiento",
+                                "hogar-deco",
+                                "automotriz",
+                                "lifestyle"
+                              ]
+                            }
+                          },
+                          "followers": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "postsStored": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "fetchedAt": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          }
+                        },
+                        "required": [
+                          "profile",
+                          "source",
+                          "ownerEmail",
+                          "simulatedClaim",
+                          "niches",
+                          "followers",
+                          "postsStored",
+                          "fetchedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextCursor"
                   ],
                   "additionalProperties": false
                 }
@@ -9132,6 +9608,9 @@
                               "declared",
                               "instagram"
                             ]
+                          },
+                          "simulatedClaim": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -9656,6 +10135,9 @@
                             "declared",
                             "instagram"
                           ]
+                        },
+                        "simulatedClaim": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -9879,6 +10361,1053 @@
                   },
                   "required": [
                     "public"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RATE_LIMITED",
+                            "INVALID_TRANSITION",
+                            "UPSTREAM_ERROR",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/profiles/{profileId}/refresh": {
+      "post": {
+        "operationId": "adminRefreshProfile",
+        "summary": "Vuelve a ingerir el perfil desde Instagram y lo reclasifica",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "profileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "handle": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9._]{1,30}$"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "creator",
+                        "brand"
+                      ]
+                    },
+                    "fullName": {
+                      "type": "string"
+                    },
+                    "profilePicUrl": {
+                      "nullable": true,
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^\\/(?!\\/)(?!.*\\.\\.)[\\w./-]+$"
+                        }
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "unclaimed",
+                        "verified",
+                        "removed"
+                      ]
+                    },
+                    "ingested": {
+                      "type": "object",
+                      "properties": {
+                        "biography": {
+                          "type": "string"
+                        },
+                        "followers": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "following": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "postsCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "isVerified": {
+                          "type": "boolean"
+                        },
+                        "externalUrl": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "fetchedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        }
+                      },
+                      "required": [
+                        "biography",
+                        "followers",
+                        "following",
+                        "postsCount",
+                        "isVerified",
+                        "externalUrl",
+                        "fetchedAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "declared": {
+                      "nullable": true,
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "role": {
+                              "type": "string",
+                              "enum": [
+                                "creator"
+                              ]
+                            },
+                            "niches": {
+                              "minItems": 1,
+                              "maxItems": 3,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "moda",
+                                  "belleza",
+                                  "fitness",
+                                  "deportes",
+                                  "gastronomia",
+                                  "viajes",
+                                  "tecnologia",
+                                  "gaming",
+                                  "musica",
+                                  "entretenimiento",
+                                  "educacion",
+                                  "finanzas",
+                                  "salud-bienestar",
+                                  "familia-maternidad",
+                                  "mascotas",
+                                  "arte-diseno",
+                                  "emprendimiento",
+                                  "hogar-deco",
+                                  "automotriz",
+                                  "lifestyle"
+                                ]
+                              }
+                            },
+                            "city": {
+                              "type": "string",
+                              "enum": [
+                                "lima",
+                                "arequipa",
+                                "trujillo",
+                                "chiclayo",
+                                "piura",
+                                "cusco",
+                                "iquitos",
+                                "huancayo",
+                                "tacna",
+                                "ica",
+                                "juliaca",
+                                "puno",
+                                "pucallpa",
+                                "chimbote",
+                                "cajamarca",
+                                "ayacucho",
+                                "huaraz",
+                                "tarapoto",
+                                "otra"
+                              ]
+                            },
+                            "shortBio": {
+                              "type": "string",
+                              "maxLength": 280
+                            },
+                            "accountType": {
+                              "default": "unknown",
+                              "type": "string",
+                              "enum": [
+                                "business",
+                                "creator",
+                                "unknown"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "role",
+                            "niches",
+                            "accountType"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "role": {
+                              "type": "string",
+                              "enum": [
+                                "brand"
+                              ]
+                            },
+                            "sector": {
+                              "type": "string",
+                              "enum": [
+                                "moda-retail",
+                                "belleza-cuidado-personal",
+                                "alimentos-bebidas",
+                                "restaurantes",
+                                "tecnologia",
+                                "salud",
+                                "educacion",
+                                "finanzas-seguros",
+                                "turismo-hoteleria",
+                                "entretenimiento-medios",
+                                "deporte",
+                                "hogar",
+                                "automotriz",
+                                "servicios",
+                                "otro"
+                              ]
+                            },
+                            "objectives": {
+                              "minItems": 1,
+                              "maxItems": 3,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "reconocimiento",
+                                  "interaccion",
+                                  "ventas",
+                                  "lanzamiento",
+                                  "trafico-web",
+                                  "comunidad"
+                                ]
+                              }
+                            },
+                            "targetNiches": {
+                              "minItems": 1,
+                              "maxItems": 5,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "moda",
+                                  "belleza",
+                                  "fitness",
+                                  "deportes",
+                                  "gastronomia",
+                                  "viajes",
+                                  "tecnologia",
+                                  "gaming",
+                                  "musica",
+                                  "entretenimiento",
+                                  "educacion",
+                                  "finanzas",
+                                  "salud-bienestar",
+                                  "familia-maternidad",
+                                  "mascotas",
+                                  "arte-diseno",
+                                  "emprendimiento",
+                                  "hogar-deco",
+                                  "automotriz",
+                                  "lifestyle"
+                                ]
+                              }
+                            },
+                            "budgetMinPen": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "budgetMaxPen": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "city": {
+                              "type": "string",
+                              "enum": [
+                                "lima",
+                                "arequipa",
+                                "trujillo",
+                                "chiclayo",
+                                "piura",
+                                "cusco",
+                                "iquitos",
+                                "huancayo",
+                                "tacna",
+                                "ica",
+                                "juliaca",
+                                "puno",
+                                "pucallpa",
+                                "chimbote",
+                                "cajamarca",
+                                "ayacucho",
+                                "huaraz",
+                                "tarapoto",
+                                "otra"
+                              ]
+                            },
+                            "shortBio": {
+                              "type": "string",
+                              "maxLength": 280
+                            },
+                            "accountType": {
+                              "default": "unknown",
+                              "type": "string",
+                              "enum": [
+                                "business",
+                                "creator",
+                                "unknown"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "role",
+                            "sector",
+                            "objectives",
+                            "targetNiches",
+                            "budgetMinPen",
+                            "budgetMaxPen",
+                            "accountType"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "classification": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "niches": {
+                          "maxItems": 3,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "niche": {
+                                "type": "string",
+                                "enum": [
+                                  "moda",
+                                  "belleza",
+                                  "fitness",
+                                  "deportes",
+                                  "gastronomia",
+                                  "viajes",
+                                  "tecnologia",
+                                  "gaming",
+                                  "musica",
+                                  "entretenimiento",
+                                  "educacion",
+                                  "finanzas",
+                                  "salud-bienestar",
+                                  "familia-maternidad",
+                                  "mascotas",
+                                  "arte-diseno",
+                                  "emprendimiento",
+                                  "hogar-deco",
+                                  "automotriz",
+                                  "lifestyle"
+                                ]
+                              },
+                              "confidence": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              },
+                              "source": {
+                                "type": "string",
+                                "enum": [
+                                  "declared",
+                                  "rules",
+                                  "embedding"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "niche",
+                              "confidence",
+                              "source"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "tier": {
+                          "type": "string",
+                          "enum": [
+                            "nano",
+                            "micro",
+                            "mid",
+                            "macro",
+                            "mega"
+                          ]
+                        },
+                        "followers": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "engagementRate": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "classifiedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        }
+                      },
+                      "required": [
+                        "niches",
+                        "tier",
+                        "followers",
+                        "engagementRate",
+                        "classifiedAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "services": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "publicacion-patrocinada",
+                              "canje",
+                              "embajador",
+                              "evento",
+                              "contenido-ugc"
+                            ]
+                          },
+                          "format": {
+                            "type": "string",
+                            "enum": [
+                              "post",
+                              "reel",
+                              "story",
+                              "live",
+                              "combo"
+                            ]
+                          },
+                          "pricePen": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1000000
+                          },
+                          "description": {
+                            "type": "string",
+                            "maxLength": 280
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "format",
+                          "pricePen",
+                          "description",
+                          "id"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "isOwner": {
+                      "type": "boolean"
+                    },
+                    "mediaKitPublic": {
+                      "type": "boolean"
+                    },
+                    "recentPosts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "image",
+                              "video",
+                              "carousel"
+                            ]
+                          },
+                          "caption": {
+                            "type": "string"
+                          },
+                          "hashtags": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "likes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "comments": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "views": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "postedAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "caption",
+                          "hashtags",
+                          "likes",
+                          "comments",
+                          "views",
+                          "postedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "simulatedClaim": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "handle",
+                    "role",
+                    "fullName",
+                    "profilePicUrl",
+                    "status",
+                    "ingested",
+                    "declared",
+                    "classification",
+                    "services",
+                    "isOwner",
+                    "mediaKitPublic",
+                    "recentPosts",
+                    "simulatedClaim"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RATE_LIMITED",
+                            "INVALID_TRANSITION",
+                            "UPSTREAM_ERROR",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/profiles/{profileId}/remove": {
+      "post": {
+        "operationId": "adminRemoveProfile",
+        "summary": "Retira la ficha como una exclusión ARCO (bloquea el handle y borra sus datos)",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "profileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "removed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "removed"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RATE_LIMITED",
+                            "INVALID_TRANSITION",
+                            "UPSTREAM_ERROR",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/profiles/remove-fictitious": {
+      "post": {
+        "operationId": "adminRemoveFictitious",
+        "summary": "Retira en bloque todos los perfiles ficticios (fixtures), con o sin dueño, y sus datos asociados",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "removed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "removed"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RATE_LIMITED",
+                            "INVALID_TRANSITION",
+                            "UPSTREAM_ERROR",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/profiles/{profileId}/assign": {
+      "post": {
+        "operationId": "adminAssignProfile",
+        "summary": "Asigna un perfil a una cuenta demo sin verificación del titular (simulación)",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "profileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  }
+                },
+                "required": [
+                  "email"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "handle": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9._]{1,30}$"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "creator",
+                        "brand"
+                      ]
+                    },
+                    "fullName": {
+                      "type": "string"
+                    },
+                    "profilePicUrl": {
+                      "nullable": true,
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^\\/(?!\\/)(?!.*\\.\\.)[\\w./-]+$"
+                        }
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "unclaimed",
+                        "verified",
+                        "removed"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "handle",
+                    "role",
+                    "fullName",
+                    "profilePicUrl",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RATE_LIMITED",
+                            "INVALID_TRANSITION",
+                            "UPSTREAM_ERROR",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/apify-usage": {
+      "get": {
+        "operationId": "adminApifyUsage",
+        "summary": "Consumo de Apify del mes (ingestas y crédito)",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ingestionsThisMonth": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "usageUsd": {
+                      "nullable": true,
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "limitUsd": {
+                      "nullable": true,
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "checkedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    }
+                  },
+                  "required": [
+                    "ingestionsThisMonth",
+                    "usageUsd",
+                    "limitUsd",
+                    "checkedAt"
                   ],
                   "additionalProperties": false
                 }

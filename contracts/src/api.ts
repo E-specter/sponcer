@@ -34,6 +34,7 @@ import {
   MediaKit,
   MediaKitVisibility,
   ProfileDetail,
+  ProfileSummary,
   PutServicesRequest,
   RemovalRequest,
   Service,
@@ -47,6 +48,12 @@ import {
 } from './schemas/quotes';
 import {
   AdminAddProfileRequest,
+  AdminAssignProfileRequest,
+  AdminProfileRow,
+  AdminProfilesQuery,
+  AdminRemovedCount,
+  AdminRemoveProfileRequest,
+  ApifyUsage,
   AdminEmailRequest,
   AdminEntry,
   AdminRemovalsQuery,
@@ -326,6 +333,47 @@ export const api = {
     summary: 'Publica u oculta el media kit de un perfil creator propio',
     body: MediaKitVisibility,
     response: MediaKitVisibility,
+  },
+  adminListProfiles: {
+    method: 'get',
+    path: '/api/v1/admin/profiles',
+    summary:
+      'Inventario de perfiles con filtros (real o ficticio, rol, dueño) para administradores',
+    query: AdminProfilesQuery,
+    response: page(AdminProfileRow),
+  },
+  adminRefreshProfile: {
+    method: 'post',
+    path: '/api/v1/admin/profiles/:profileId/refresh',
+    summary: 'Vuelve a ingerir el perfil desde Instagram y lo reclasifica',
+    response: ProfileDetail,
+  },
+  adminRemoveProfile: {
+    method: 'post',
+    path: '/api/v1/admin/profiles/:profileId/remove',
+    summary: 'Retira la ficha como una exclusión ARCO (bloquea el handle y borra sus datos)',
+    body: AdminRemoveProfileRequest,
+    response: AdminRemovedCount,
+  },
+  adminRemoveFictitious: {
+    method: 'post',
+    path: '/api/v1/admin/profiles/remove-fictitious',
+    summary:
+      'Retira en bloque todos los perfiles ficticios (fixtures), con o sin dueño, y sus datos asociados',
+    response: AdminRemovedCount,
+  },
+  adminAssignProfile: {
+    method: 'post',
+    path: '/api/v1/admin/profiles/:profileId/assign',
+    summary: 'Asigna un perfil a una cuenta demo sin verificación del titular (simulación)',
+    body: AdminAssignProfileRequest,
+    response: ProfileSummary,
+  },
+  adminApifyUsage: {
+    method: 'get',
+    path: '/api/v1/admin/apify-usage',
+    summary: 'Consumo de Apify del mes (ingestas y crédito)',
+    response: ApifyUsage,
   },
 } as const satisfies Record<string, Endpoint>;
 
