@@ -907,6 +907,15 @@ button.chip {
   font-size: var(--text-nota);
   text-decoration: none;
 }
+@media (max-width: 440px) {
+  .bottom-nav a {
+    font-size: 0.6875rem;
+    min-width: 0;
+  }
+}
+.criteria .btn {
+  white-space: nowrap;
+}
 .bottom-nav a[aria-current='page'] {
   color: var(--color-violeta);
   font-weight: 600;
@@ -1080,6 +1089,15 @@ details > summary {
   min-height: var(--control-h);
   display: flex;
   align-items: center;
+  gap: 0.5rem;
+}
+details > summary::before {
+  content: '▸';
+  color: var(--color-violeta);
+  transition: rotate 0.15s;
+}
+details[open] > summary::before {
+  rotate: 90deg;
 }
 .filters-bar {
   display: grid;
@@ -1277,10 +1295,13 @@ details > summary {
 }
 @media (max-width: 520px) {
   .hero-art {
-    min-height: 27rem;
+    min-height: 30rem;
   }
   .hero-card {
-    width: 60%;
+    width: 50%;
+  }
+  .hero-card-a {
+    left: 0;
   }
 }
 
