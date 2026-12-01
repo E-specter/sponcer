@@ -1,5 +1,6 @@
 import type {
   Campaign,
+  CampaignMetricsSummary,
   CreateCampaignRequest,
   CreateQuoteRequest,
   CreateQuotesResult,
@@ -38,6 +39,11 @@ export type UpdateCampaign = (
   campaignId: string,
   req: UpdateCampaignRequest,
 ) => R<Campaign>;
+
+export type CampaignMetricsUseCase = (
+  userId: string,
+  profileId: string,
+) => R<CampaignMetricsSummary>;
 
 /** API pública del slice (la consume notifications para resolver contrapartes). */
 export interface QuotesApi {

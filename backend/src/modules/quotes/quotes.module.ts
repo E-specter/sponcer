@@ -13,6 +13,7 @@ import {
   makeUpdateCampaign,
 } from './application/use-cases/campaign-use-cases';
 import { isOpenQuote } from './domain/campaign';
+import { makeCampaignMetrics } from './application/use-cases/campaign-metrics';
 import { makeCreateQuote } from './application/use-cases/create-quote';
 import { makeListQuotes } from './application/use-cases/list-quotes';
 import { makeTransitionQuote } from './application/use-cases/transition-quote';
@@ -72,6 +73,7 @@ export function createQuotesModule(deps: {
       getCampaign: makeGetCampaign(d),
       createCampaign: makeCreateCampaign(d),
       updateCampaign: makeUpdateCampaign(d),
+      campaignMetrics: makeCampaignMetrics(d),
     }),
   };
 }
