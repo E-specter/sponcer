@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { IgPost } from './instagram';
 import {
   MAX_BRAND_OBJECTIVES,
   MAX_BRAND_TARGET_NICHES,
@@ -118,6 +119,8 @@ export const ProfileCard = ProfileSummary.extend({
     .nullable(),
   /** Procedencia de `bio` ("la fuente acompaña al dato"). */
   bioSource: z.enum(['declared', 'instagram']).nullable(),
+  /** Ver ProfileDetail.simulatedClaim: la UI muestra "Simulación de demo · no verificado por el titular". */
+  simulatedClaim: z.boolean().optional(),
 });
 export type ProfileCard = z.infer<typeof ProfileCard>;
 
@@ -139,6 +142,10 @@ export const ProfileDetail = ProfileSummary.extend({
   isOwner: z.boolean(),
   /** El dueño publicó su media kit en /mediakit/<handle> (solo perfiles creator). */
   mediaKitPublic: z.boolean(),
+  /** Últimas publicaciones ingeridas de Instagram (las del snapshot más reciente, más nuevas primero). */
+  recentPosts: z.array(IgPost),
+  /** Perfil real asignado por un admin a una cuenta demo, sin verificación del titular (F9, solo demo). */
+  simulatedClaim: z.boolean(),
 });
 export type ProfileDetail = z.infer<typeof ProfileDetail>;
 

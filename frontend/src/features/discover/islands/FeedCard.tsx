@@ -52,6 +52,7 @@ export default function FeedCard({ item, busy, onInterest, onDismiss, viewerBran
       }
       imageUrl={card.profilePicUrl}
       faceFocus={!isBrand}
+      simulated={card.simulatedClaim}
       provenance={`${isBrand ? 'Marca' : 'Influencer'} · Instagram`}
       bio={card.bio}
       sourceLine={

@@ -1832,3 +1832,25 @@ details[open] > summary::before {
 .kit > section + section {
   margin-top: var(--space-1-5);
 }
+
+/* ---------- Activos del admin (F9) ---------- */
+.table-scroll {
+  overflow-x: auto;
+}
+.inv-filters {
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+}
+.inv-panel {
+  min-width: 16rem;
+  margin-top: var(--space-1);
+}
+.block {
+  display: block;
+}
+.table-scroll table {
+  min-width: 62rem;
+}
+.table-scroll td .row {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}

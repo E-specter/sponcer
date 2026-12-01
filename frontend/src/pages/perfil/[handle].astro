@@ -2,7 +2,14 @@
 import App from '../../layouts/App.astro';
 import { ApiError, call } from '../../lib/api';
 import { getMe } from '../../lib/session';
-import { NICHE_LABEL, TIER_LABEL, formatCount, formatPercent } from '../../lib/labels';
+import {
+  NICHE_LABEL,
+  SIMULATED_LABEL,
+  TIER_LABEL,
+  formatCount,
+  formatPercent,
+} from '../../lib/labels';
+import RecentPosts from '../../features/profiles/components/RecentPosts.astro';
 import IngestedCard from '../../features/profiles/components/IngestedCard.astro';
 import DeclaredCard from '../../features/profiles/components/DeclaredCard.astro';
 import { Avatar } from '../../components/ui/Avatar';
@@ -48,6 +55,11 @@ try {
             </Tag>
             {profile.isOwner && <Tag tone="accion">Tu perfil</Tag>}
           </p>
+          {profile.simulatedClaim && (
+            <p class="row">
+              <Tag tone="tinta">{SIMULATED_LABEL}</Tag>
+            </p>
+          )}
           {profile.classification && (
             <p class="row" aria-label="Nichos clasificados">
               {profile.classification.niches.map((n) => (
@@ -69,6 +81,8 @@ try {
           <IngestedCard ingested={profile.ingested} handle={profile.handle} />
           <DeclaredCard declared={profile.declared} />
         </div>
+
+        <RecentPosts posts={profile.recentPosts} followers={profile.ingested.followers} />
 
         {profile.role === 'creator' && (
           <section aria-labelledby="servicios" class="stack">

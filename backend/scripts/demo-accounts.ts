@@ -3,7 +3,12 @@
 export {}; // fuerza modo módulo (await de nivel superior)
 const DEMO_DOMAIN = '@sponcer.local';
 // Una cuenta de cada tipo (ADR-009): Empresa e Influencer. Si falta alguna, el seed no está al día.
-const REQUIRED = ['demo@sponcer.local', 'demo-influencer@sponcer.local'];
+const REQUIRED = [
+  'demo@sponcer.local',
+  'usuario2@sponcer.local',
+  'demo-influencer@sponcer.local',
+  'usuario1@sponcer.local',
+];
 const PAGE_SIZE = 1000;
 const EXIT_ERROR = 1;
 const MIN_PASSWORD_LENGTH = 6;

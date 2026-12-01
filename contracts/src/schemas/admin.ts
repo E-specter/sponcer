@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { Id, IgHandle, IsoDate, PageQuery } from './common';
-import { MAX_REASON_LENGTH } from './limits';
-import { ProfileRole } from './catalogs';
+import { MAX_REASON_LENGTH, MAX_SEARCH_QUERY, MIN_NAME } from './limits';
+import { Niche, ProfileRole } from './catalogs';
 import { ProfileSummary } from './profiles';
 
 /** Estado de un pedido de exclusión (Ley 29733, derechos ARCO). */
@@ -62,3 +62,54 @@ export type AdminEntry = z.infer<typeof AdminEntry>;
 
 export const AdminEmailRequest = z.object({ email: z.email() });
 export type AdminEmailRequest = z.infer<typeof AdminEmailRequest>;
+
+// ---- F9: datos reales para la demo y gestión de activos (ADR-010) ----
+
+/** De dónde salen los datos del perfil: Apify (real) o fixtures (ficticio). */
+export const ProfileSource = z.enum(['real', 'ficticio']);
+export type ProfileSource = z.infer<typeof ProfileSource>;
+
+export const AdminProfilesQuery = PageQuery.extend({
+  q: z.string().trim().min(1).max(MAX_SEARCH_QUERY).optional(),
+  role: ProfileRole.optional(),
+  source: ProfileSource.optional(),
+  owned: z.stringbool().optional(),
+});
+export type AdminProfilesQuery = z.infer<typeof AdminProfilesQuery>;
+
+export const AdminProfileRow = z.object({
+  profile: ProfileSummary,
+  source: ProfileSource,
+  /** Correo de la cuenta dueña (solo visible para administradores); null si es ficha previa. */
+  ownerEmail: z.email().nullable(),
+  simulatedClaim: z.boolean(),
+  niches: z.array(Niche),
+  followers: z.number().int().nonnegative(),
+  postsStored: z.number().int().nonnegative(),
+  fetchedAt: IsoDate.nullable(),
+});
+export type AdminProfileRow = z.infer<typeof AdminProfileRow>;
+
+export const AdminRemoveProfileRequest = z.object({
+  reason: z.string().trim().min(MIN_NAME).max(MAX_REASON_LENGTH),
+});
+export type AdminRemoveProfileRequest = z.infer<typeof AdminRemoveProfileRequest>;
+
+export const AdminRemovedCount = z.object({ removed: z.number().int().nonnegative() });
+export type AdminRemovedCount = z.infer<typeof AdminRemovedCount>;
+
+/**
+ * Asigna un perfil a una cuenta demo SIN verificación del titular (simulación, ADR-010).
+ * El rol debe coincidir con el tipo de cuenta; el perfil queda con simulatedClaim = true.
+ */
+export const AdminAssignProfileRequest = z.object({ email: z.email() });
+export type AdminAssignProfileRequest = z.infer<typeof AdminAssignProfileRequest>;
+
+/** Consumo de Apify del mes en curso. `usageUsd`/`limitUsd` null si la API de Apify no respondió. */
+export const ApifyUsage = z.object({
+  ingestionsThisMonth: z.number().int().nonnegative(),
+  usageUsd: z.number().nonnegative().nullable(),
+  limitUsd: z.number().nonnegative().nullable(),
+  checkedAt: IsoDate,
+});
+export type ApifyUsage = z.infer<typeof ApifyUsage>;

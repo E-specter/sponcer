@@ -8,3 +8,8 @@ export interface ProfileWriter {
    */
   save(profile: Profile): Promise<boolean>;
 }
+
+/** Borra las fichas y, por cascada en la BD, todo lo asociado (retiro en bloque de ficticios; no es ARCO). */
+export interface ProfileDeleter {
+  deleteMany(ids: string[]): Promise<void>;
+}

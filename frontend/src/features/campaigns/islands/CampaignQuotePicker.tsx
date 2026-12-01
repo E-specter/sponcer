@@ -100,6 +100,7 @@ export default function CampaignQuotePicker({ brand, campaignId, active }: Props
                   subtitle={`${card.city ? `${CITY_LABEL[card.city]} · ` : ''}@${card.handle}`}
                   imageUrl={card.profilePicUrl}
                   faceFocus
+                  simulated={card.simulatedClaim}
                   provenance="Influencer · Instagram"
                   niches={card.niches.map((n) => (
                     <Chip key={n}>{NICHE_LABEL[n]}</Chip>

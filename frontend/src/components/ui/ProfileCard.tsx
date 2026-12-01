@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { initialsOf } from './Avatar';
 import { Tag } from './Tag';
+import { SIMULATED_LABEL } from '../../lib/labels';
 
 const PORTRAIT_W = 76;
 const PORTRAIT_H = 86;
@@ -22,6 +23,8 @@ interface ProfileCardProps {
   /** Motivo del match (violeta). */
   reason?: string;
   featured?: boolean;
+  /** Perfil asignado en la demo sin verificación del titular. */
+  simulated?: boolean;
   /** Retrato de persona: el recorte prioriza la cara (tercio superior). Falso para marcas (producto). */
   faceFocus?: boolean;
   actions?: ReactNode;
@@ -65,6 +68,7 @@ export function ProfileCard(p: ProfileCardProps) {
             </h3>
             <p className="pcard-sub">{p.subtitle}</p>
             <Tag tone="accion">{p.provenance}</Tag>
+            {p.simulated && <Tag tone="tinta">{SIMULATED_LABEL}</Tag>}
           </div>
         </div>
         {p.bio && <p className="pcard-bio">{p.bio}</p>}

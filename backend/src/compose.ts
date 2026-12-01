@@ -56,11 +56,13 @@ export function composeApp(env: Env, opts: { now?: () => Date } = {}) {
     isAdmin: admins.isAdmin,
     // Ingesta bajo demanda: perfil primero, luego `ProfileIngested` (lo publica profiles) para que classification lo vea.
     ingester: {
-      ingest: async (h) => {
-        const r = await ingestion.api.ingestProfile(h);
+      ingest: async (h, opts) => {
+        const r = await ingestion.api.ingestProfile(h, opts);
         return r.ok ? ok({ snapshotId: r.value.snapshotId }) : r;
       },
     },
+    purgeHandle: (h) => ingestion.api.purgeHandle(h),
+    apifyUsage: () => ingestion.api.getApifyUsage(),
     now,
     bus,
     supabase,

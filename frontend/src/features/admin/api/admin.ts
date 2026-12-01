@@ -1,5 +1,7 @@
+import type { z } from 'zod';
 import type {
   AdminAddProfileRequest,
+  AdminProfilesQuery,
   RemovalStatus,
   ReviewRemovalRequest,
 } from '@sponcer/contracts';
@@ -12,6 +14,23 @@ export const reviewRemoval = (requestId: string, body: ReviewRemovalRequest) =>
   callBff('adminReviewRemoval', { params: { requestId }, body });
 
 export const addProfile = (body: AdminAddProfileRequest) => callBff('adminAddProfile', { body });
+
+/** `owned` viaja como texto ("true"/"false"), igual que en la URL del backend. */
+export const listProfiles = (query: z.input<typeof AdminProfilesQuery>) =>
+  callBff('adminListProfiles', { query });
+
+export const refreshProfile = (profileId: string) =>
+  callBff('adminRefreshProfile', { params: { profileId } });
+
+export const removeProfile = (profileId: string, reason: string) =>
+  callBff('adminRemoveProfile', { params: { profileId }, body: { reason } });
+
+export const removeFictitious = () => callBff('adminRemoveFictitious');
+
+export const assignProfile = (profileId: string, email: string) =>
+  callBff('adminAssignProfile', { params: { profileId }, body: { email } });
+
+export const apifyUsage = () => callBff('adminApifyUsage');
 
 export const inviteUser = (email: string) => callBff('adminInviteUser', { body: { email } });
 

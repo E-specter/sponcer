@@ -4,10 +4,12 @@ import type { EventBus } from '../../shared/events/event-bus';
 import type { IngestionApi } from './application/ports/in/ingestion-api';
 import type { InstagramSource } from './application/ports/out/instagram-source';
 import { makeFetchLiveBio } from './application/use-cases/fetch-live-bio';
+import { makeGetApifyUsage } from './application/use-cases/get-apify-usage';
 import { makeGetLatestSnapshot } from './application/use-cases/get-latest-snapshot';
 import { makeHandleProfileRemoved } from './application/use-cases/handle-profile-removed';
 import { makeIngestProfile } from './application/use-cases/ingest-profile';
 import { createSupabaseImageStore } from './infrastructure/out/storage/supabase-image-store';
+import { createApifyLimits } from './infrastructure/out/apify/apify-limits';
 import { createApifySource } from './infrastructure/out/apify/apify-source';
 import {
   createSupabaseBlocklist,
@@ -64,6 +66,15 @@ export function createIngestionModule(deps: {
       }),
       fetchLiveBio: makeFetchLiveBio({ source }),
       getLatestSnapshot: makeGetLatestSnapshot({ snapshots }),
+      purgeHandle: async (handle) => {
+        await snapshots.deleteByHandle(handle);
+        await images.deleteAll(handle);
+      },
+      getApifyUsage: makeGetApifyUsage({
+        snapshots,
+        limits: real ? createApifyLimits(deps.apifyToken as string) : async () => null,
+        now,
+      }),
     },
     setPendingCode: mock?.setPendingCode,
   };

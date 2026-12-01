@@ -24,6 +24,7 @@ import {
   findProfile,
   notify,
   ownProfile,
+  nichesOf,
   ownerOf,
   paginate,
   scoreFor,
@@ -53,6 +54,12 @@ const randomCode = (): string =>
 const DIACRITICS = /[̀-ͯ]/g;
 
 const nowIso = (): string => new Date().toISOString();
+
+const APIFY_COST_PER_INGESTION_USD = 0.05;
+const APIFY_LIMIT_USD = 5;
+/** Real = ingerido de Instagram (Apify); ficticio = fixtures. */
+const sourceOf = (p: FixtureProfile): 'real' | 'ficticio' =>
+  p.snapshot.source === 'apify' ? 'real' : 'ficticio';
 
 type Handlers = {
   [N in EndpointName]: (a: ParsedArgs<N> & { userId: string }) => Result<N> | Promise<Result<N>>;
@@ -342,13 +349,85 @@ const handlers: Handlers = {
         externalUrl: null,
         posts: [],
         fetchedAt: nowIso(),
-        source: 'mock',
+        source: 'apify',
       },
       declared: null,
       services: [],
     };
     state().profiles.push(profile);
+    state().ingestions += 1;
     return toDetail(profile, userId);
+  },
+
+  adminListProfiles: ({ userId, query }) => {
+    requireAdmin(userId);
+    const needle = query.q ? normalize(query.q.startsWith('@') ? query.q.slice(1) : query.q) : '';
+    const items = state()
+      .profiles.filter((p) => p.status !== 'removed')
+      .filter((p) => !query.role || p.role === query.role)
+      .filter((p) => !query.source || sourceOf(p) === query.source)
+      .filter((p) => query.owned === undefined || (p.ownerUserId !== null) === query.owned)
+      .filter(
+        (p) => !needle || normalize(`${p.snapshot.handle} ${p.snapshot.fullName}`).includes(needle),
+      )
+      .map((p) => ({
+        profile: toSummary(p),
+        source: sourceOf(p),
+        ownerEmail: fixtureUsers.find((u) => u.id === p.ownerUserId)?.email ?? null,
+        simulatedClaim: state().simulated.includes(p.id),
+        niches: nichesOf(p),
+        followers: p.snapshot.followers,
+        postsStored: p.snapshot.posts.length,
+        fetchedAt: p.snapshot.fetchedAt,
+      }));
+    return paginate(items, query.cursor, query.limit);
+  },
+
+  adminRefreshProfile: ({ userId, params }) => {
+    requireAdmin(userId);
+    const profile = findProfile(params.profileId);
+    profile.snapshot.fetchedAt = nowIso();
+    state().ingestions += 1;
+    return toDetail(profile, userId);
+  },
+
+  adminRemoveProfile: ({ userId, params }) => {
+    requireAdmin(userId);
+    findProfile(params.profileId).status = 'removed';
+    return { removed: 1 };
+  },
+
+  adminRemoveFictitious: ({ userId }) => {
+    requireAdmin(userId);
+    const fake = state().profiles.filter(
+      (p) => p.status !== 'removed' && sourceOf(p) === 'ficticio',
+    );
+    fake.forEach((p) => (p.status = 'removed'));
+    return { removed: fake.length };
+  },
+
+  adminAssignProfile: ({ userId, params, body }) => {
+    requireAdmin(userId);
+    const profile = findProfile(params.profileId);
+    const user = fixtureUsers.find((u) => u.email === body.email.toLowerCase());
+    if (!user) return fail('NOT_FOUND', 'No existe una cuenta con ese correo');
+    const expected = user.accountKind === 'company' ? 'brand' : 'creator';
+    if (profile.role !== expected)
+      return fail('CONFLICT', 'El tipo de perfil no coincide con el tipo de cuenta');
+    profile.ownerUserId = user.id;
+    profile.status = 'verified';
+    if (!state().simulated.includes(profile.id)) state().simulated.push(profile.id);
+    return toSummary(profile);
+  },
+
+  adminApifyUsage: ({ userId }) => {
+    requireAdmin(userId);
+    return {
+      ingestionsThisMonth: state().ingestions,
+      usageUsd: Number((state().ingestions * APIFY_COST_PER_INGESTION_USD).toFixed(2)),
+      limitUsd: APIFY_LIMIT_USD,
+      checkedAt: nowIso(),
+    };
   },
 
   adminInviteUser: ({ userId, body }) => {

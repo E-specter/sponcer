@@ -28,7 +28,10 @@ export function createProfileAssembler(d: Deps): ProfileAssembler {
         d.classifications.getByProfileId(p.id),
         d.services.list(p.id),
       ]);
-      return toCard(toSummary(p, snap), p.declared, classification, services, snap);
+      return {
+        ...toCard(toSummary(p, snap), p.declared, classification, services, snap),
+        ...(p.simulatedClaim ? { simulatedClaim: true } : {}),
+      };
     },
     async detail(p, viewerUserId) {
       const snap = await d.snapshots.getByHandle(p.handle);
@@ -39,6 +42,8 @@ export function createProfileAssembler(d: Deps): ProfileAssembler {
         classification: await d.classifications.getByProfileId(p.id),
         services: await d.services.list(p.id),
         mediaKitPublic: p.mediaKitPublic ?? false,
+        recentPosts: [...(snap?.posts ?? [])].sort((a, b) => b.postedAt.localeCompare(a.postedAt)),
+        simulatedClaim: p.simulatedClaim ?? false,
         isOwner: viewerUserId !== null && p.ownerUserId === viewerUserId,
       };
     },

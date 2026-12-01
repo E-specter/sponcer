@@ -12,4 +12,6 @@ export interface SnapshotRepository {
   prune(handle: string, keep: number): Promise<void>;
   /** Borra todo el historial del handle (exclusión del titular, Ley 29733). */
   deleteByHandle(handle: string): Promise<void>;
+  /** Snapshots de esa fuente guardados desde `since` (consumo de Apify; la retención por handle lo acota). */
+  countBySourceSince(source: IgProfileSnapshot['source'], since: Date): Promise<number>;
 }

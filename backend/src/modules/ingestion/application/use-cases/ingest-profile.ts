@@ -18,14 +18,15 @@ export const makeIngestProfile =
     bus: EventBus;
     now: () => Date;
   }): IngestionApi['ingestProfile'] =>
-  async (rawHandle) => {
+  async (rawHandle, opts) => {
     const handle = normalizeHandle(rawHandle);
     if (!handle.ok) return handle;
     if (await d.blocklist.isBlocked(handle.value)) {
       return err(new DomainError('FORBIDDEN', 'Perfil excluido a pedido del titular'));
     }
     const stored = await d.snapshots.latestByHandle(handle.value);
-    const cached = stored && isFresh(stored.snapshot.fetchedAt, d.now()) ? stored : null;
+    const cached =
+      !opts?.force && stored && isFresh(stored.snapshot.fetchedAt, d.now()) ? stored : null;
     const fetched = cached ? ok(cached.snapshot) : await d.source.fetchProfile(handle.value);
     if (!fetched.ok) return fetched;
     // RF-01 / RNF-05: solo cuentas profesionales y públicas; las demás ni se guardan.
