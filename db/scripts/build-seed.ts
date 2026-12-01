@@ -159,7 +159,16 @@ const companyByOwner = new Map(
 
 const profiles = insert(
   'public.profiles',
-  ['id', 'ig_handle', 'role', 'status', 'owner_user_id', 'company_id', 'declared'],
+  [
+    'id',
+    'ig_handle',
+    'role',
+    'status',
+    'owner_user_id',
+    'company_id',
+    'declared',
+    'media_kit_public',
+  ],
   fixtureProfiles.map((p) => [
     uuid(p.id),
     str(p.snapshot.handle),
@@ -169,6 +178,8 @@ const profiles = insert(
     // Solo las marcas con dueño cuelgan de su empresa.
     nullable(p.role === 'brand' && p.ownerUserId ? companyByOwner.get(p.ownerUserId) : null, uuid),
     nullable(p.declared, json),
+    // La influencer demo publica su media kit para la presentación.
+    String(p.snapshot.handle === 'sofi.moda.demo'),
   ]),
 );
 
