@@ -14,6 +14,7 @@ import {
 import { useActiveProfile } from '../../../lib/state/use-active-profile';
 import { listCampaigns, updateCampaign } from '../api/campaigns';
 import CampaignForm from './CampaignForm';
+import CampaignMetrics from './CampaignMetrics';
 
 export const STATUS_TONE: Record<CampaignStatus, TagTone> = {
   draft: 'neutral',
@@ -56,6 +57,7 @@ export default function CampaignsPanel({ profiles }: Props) {
   const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [reloads, setReloads] = useState(0);
+  const [view, setView] = useState<'list' | 'metrics'>('list');
 
   const brandId = ready ? active?.id : undefined;
   useEffect(() => {
@@ -108,70 +110,90 @@ export default function CampaignsPanel({ profiles }: Props) {
           </button>
         )}
       </div>
-      {creating && brandId && (
-        <div className="card">
-          <h2>Nueva campaña</h2>
-          <CampaignForm
-            brandProfileId={brandId}
-            onCancel={() => setCreating(false)}
-            onSaved={(c) => {
-              setItems((prev) => [c, ...prev]);
-              setCreating(false);
-            }}
-          />
-        </div>
-      )}
-      <div aria-live="polite">
-        {error && !loading && items.length > 0 && <Alert kind="error">{error}</Alert>}
+      <div className="tabs-bar" role="tablist" aria-label="Vista de campañas">
+        {(['list', 'metrics'] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            role="tab"
+            id={`camp-tab-${v}`}
+            aria-selected={view === v}
+            aria-controls="camp-panel"
+            onClick={() => setView(v)}
+          >
+            {v === 'list' ? 'Campañas' : 'Métricas'}
+          </button>
+        ))}
       </div>
-      {loading && (
-        <div aria-busy="true">
-          <Skeleton />
-        </div>
-      )}
-      {!loading && error && items.length === 0 && (
-        <ErrorState message={error} onRetry={() => setReloads((n) => n + 1)} />
-      )}
-      {!loading && !error && items.length === 0 && !creating && (
-        <EmptyState
-          message="Aún no tienes campañas. Crea una para cotizar a varios influencers a la vez."
-          note="Toda cotización pertenece a una campaña."
-        />
-      )}
-      {items.map((c) => {
-        const next = NEXT[c.status];
-        return (
-          <article key={c.id} className="card stack" aria-labelledby={`c-${c.id}`}>
-            <h3 id={`c-${c.id}`}>
-              <a href={`/campanas/${c.id}`}>{c.name}</a>
-            </h3>
-            <p className="row">
-              <Tag tone={STATUS_TONE[c.status]}>{CAMPAIGN_STATUS_LABEL[c.status]}</Tag>
-              <Tag>{CAMPAIGN_KIND_LABEL[c.kind]}</Tag>
-              <span className="small muted">
-                {formatDay(c.startsOn)}
-                {c.endsOn ? ` → ${formatDay(c.endsOn)}` : ''}
-              </span>
-            </p>
-            <CampaignStatsLine campaign={c} />
-            <div className="row">
-              <a className="btn btn-secondary" href={`/campanas/${c.id}`}>
-                Ver detalle
-              </a>
-              {next && (
-                <button
-                  type="button"
-                  className={next.to === 'closed' ? 'btn btn-danger' : 'btn'}
-                  disabled={busy === c.id}
-                  onClick={() => move(c, next.to)}
-                >
-                  {next.label}
-                </button>
-              )}
+      <div id="camp-panel" role="tabpanel" aria-labelledby={`camp-tab-${view}`} className="stack">
+        {view === 'metrics' && brandId && <CampaignMetrics brandId={brandId} />}
+        <div hidden={view === 'metrics'} className="stack">
+          {creating && brandId && (
+            <div className="card">
+              <h2>Nueva campaña</h2>
+              <CampaignForm
+                brandProfileId={brandId}
+                onCancel={() => setCreating(false)}
+                onSaved={(c) => {
+                  setItems((prev) => [c, ...prev]);
+                  setCreating(false);
+                }}
+              />
             </div>
-          </article>
-        );
-      })}
+          )}
+          <div aria-live="polite">
+            {error && !loading && items.length > 0 && <Alert kind="error">{error}</Alert>}
+          </div>
+          {loading && (
+            <div aria-busy="true">
+              <Skeleton />
+            </div>
+          )}
+          {!loading && error && items.length === 0 && (
+            <ErrorState message={error} onRetry={() => setReloads((n) => n + 1)} />
+          )}
+          {!loading && !error && items.length === 0 && !creating && (
+            <EmptyState
+              message="Aún no tienes campañas. Crea una para cotizar a varios influencers a la vez."
+              note="Toda cotización pertenece a una campaña."
+            />
+          )}
+          {items.map((c) => {
+            const next = NEXT[c.status];
+            return (
+              <article key={c.id} className="card stack" aria-labelledby={`c-${c.id}`}>
+                <h3 id={`c-${c.id}`}>
+                  <a href={`/campanas/${c.id}`}>{c.name}</a>
+                </h3>
+                <p className="row">
+                  <Tag tone={STATUS_TONE[c.status]}>{CAMPAIGN_STATUS_LABEL[c.status]}</Tag>
+                  <Tag>{CAMPAIGN_KIND_LABEL[c.kind]}</Tag>
+                  <span className="small muted">
+                    {formatDay(c.startsOn)}
+                    {c.endsOn ? ` → ${formatDay(c.endsOn)}` : ''}
+                  </span>
+                </p>
+                <CampaignStatsLine campaign={c} />
+                <div className="row">
+                  <a className="btn btn-secondary" href={`/campanas/${c.id}`}>
+                    Ver detalle
+                  </a>
+                  {next && (
+                    <button
+                      type="button"
+                      className={next.to === 'closed' ? 'btn btn-danger' : 'btn'}
+                      disabled={busy === c.id}
+                      onClick={() => move(c, next.to)}
+                    >
+                      {next.label}
+                    </button>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
     </section>
   );
 }
