@@ -27,18 +27,9 @@ describe('apify-source con un handle inexistente', () => {
     items.current = [RAW_NOT_FOUND];
   });
 
-  it.fails(
-    'devuelve NOT_FOUND, no una cuenta privada/no profesional (FORBIDDEN en ingest)',
-    async () => {
-      const source = createApifySource({ token: 't', now: () => new Date() });
-      const res = await source.fetchProfile('sponcer.noexiste.qzx7');
-      expect(!res.ok && res.error.code).toBe('NOT_FOUND');
-    },
-  );
-
-  it('hoy: el ítem se mapea como cuenta privada y no profesional (por eso FORBIDDEN)', async () => {
+  it('devuelve NOT_FOUND, no una cuenta privada/no profesional (FORBIDDEN en ingest)', async () => {
     const source = createApifySource({ token: 't', now: () => new Date() });
     const res = await source.fetchProfile('sponcer.noexiste.qzx7');
-    expect(res.ok && res.value).toMatchObject({ isPrivate: true, isBusiness: false, followers: 0 });
+    expect(!res.ok && res.error.code).toBe('NOT_FOUND');
   });
 });
