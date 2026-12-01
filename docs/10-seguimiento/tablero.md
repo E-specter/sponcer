@@ -57,3 +57,4 @@ Estados: `pendiente` · `en progreso` · `en audit` · `hecho` · `bloqueado`. C
 | FF-04 | Métricas de campañas y media kit compartible (RF-17) | Final | dev-backend / dev-frontend | Mariana / Eduard / Esteban | hecho (v1.5.0) | [RF-17](../01-requerimientos/RF-17.md) |
 | FF-05 | README, documentación, guion de demo, fichas y deck | Final | leader | Eduard | hecho (v1.5.0) | [README](../../README.md) |
 | F8-01 | Prueba con cuentas reales de Instagram (si alcanza el tiempo) | F8 | dev-data | Eduard / Leyla | hecho parcial: 1 ficha real (@interbank) y hallazgo de calibración | [ADR-001](../02-arquitectura/adr/ADR-001-ingesta-instagram.md) |
+| F9-01 | Datos reales para la demo: panel de activos, asignación simulada y publicaciones recientes (ADR-010) | F9 | dev-backend / dev-frontend / dev-data | Eduard / Esteban / Mariana | hecho (v1.6.0) | [auditoría](../07-pruebas/reportes/2026-12-01-f9-auditoria.md) |

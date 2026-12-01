@@ -24,6 +24,24 @@ Recorrido para la presentación del 2-dic. Cada paso dice qué cuenta usar, qué
 4. El script imprime `ok login demo` y **"Comparte esta URL"**. Abrir esa URL en dos ventanas (una normal y una privada) y entrar en cada una con una cuenta distinta antes de empezar.
 5. Dejar abiertas también, en una pestaña aparte, las capturas de `frontend/test-results` o de esta guía como plan B.
 
+## Preparar los datos reales (una vez, antes de la demo)
+
+Con `ADAPTER_INGESTION=real` en `backend/.env` (ADR-010):
+
+1. Entrar como `admin@sponcer.test` (enlace mágico desde Mailpit, en la PC) y abrir **Administración › Activos** (`/admin/perfiles`).
+2. **Retirar todos los ficticios** (borra también las campañas, cotizaciones y chats de demo).
+3. **Carga masiva:** pegar los @handles reales, uno por línea, con su rol (`@handle, marca` o `@handle, influencer`). Revisar el motivo de los rechazados.
+4. **Asignar** (simulación) 2 marcas a las cuentas Empresa y 2 influencers a las cuentas Influencer:
+
+| Cuenta demo | Tipo | Asignar |
+|---|---|---|
+| `demo@sponcer.local` | Empresa | 1 marca real |
+| `usuario2@sponcer.local` | Empresa | 1 marca real |
+| `demo-influencer@sponcer.local` | Influencer | 1 influencer real |
+| `usuario1@sponcer.local` | Influencer | 1 influencer real |
+
+Toda asignación muestra "Simulación de demo · no verificado por el titular". Las campañas, cotizaciones y chats se crean en vivo durante la demo.
+
 ## Recorrido
 
 | # | Cuenta | Qué mostrar | Qué decir |

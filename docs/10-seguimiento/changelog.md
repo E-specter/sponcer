@@ -10,6 +10,17 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones c
 
 ## [Sin publicar]
 
+## [1.6.0] - 2026-12-01
+
+### Añadido
+
+- Panel de activos para administradores: carga masiva de @handles reales con resultado por handle, inventario con filtros, actualizar desde Instagram, retirar (como ARCO), retirar en bloque los ficticios y consumo de Apify (ADR-010).
+- Asignación simulada de perfiles reales a cuentas demo, con la etiqueta "Simulación de demo · no verificado por el titular".
+- La ficha muestra las publicaciones recientes ingeridas: texto, hashtags, interacción y fecha.
+
+### Corregido
+
+- Un handle inexistente se informa como "No existe"; avisos huérfanos purgados al retirar perfiles; el administrador sin registro puede ver fichas.
 ## [1.5.0] - 2026-12-01
 
 ### Añadido
