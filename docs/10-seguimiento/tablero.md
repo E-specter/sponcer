@@ -51,9 +51,9 @@ Estados: `pendiente` · `en progreso` · `en audit` · `hecho` · `bloqueado`. C
 | F7-02 | Campañas y cotización múltiple sin match (RF-14) | F7 | dev-backend / dev-frontend | Mariana / Esteban | hecho (v1.4.0) | [RF-14](../01-requerimientos/RF-14.md) |
 | F7-03 | Visibilidad: interesados y visitas (RF-15) | F7 | dev-data / dev-frontend | Leyla / Esteban | hecho (v1.4.0) | [RF-15](../01-requerimientos/RF-15.md) |
 | F7-A | Auditoría F7 (1 alto y 5 medios corregidos) | F7 | audit | Mariana | hecho (aprobado) | [auditoría](../07-pruebas/reportes/2026-11-27-f7-auditoria.md) |
-| FF-01 | Pulido visual de la ruta de la demo | Final | dev-frontend | Esteban | en progreso | — |
-| FF-02 | Datos de demo con historia (campañas, visitas, interesados) | Final | dev-backend | Mariana | en progreso | — |
-| FF-03 | Sugeridos por campaña y avisos de visibilidad | Final | dev-data / dev-backend | Leyla / Esteban | en progreso | [RF-14](../01-requerimientos/RF-14.md), [RF-15](../01-requerimientos/RF-15.md) |
-| FF-04 | Métricas de campañas y media kit compartible (RF-17) | Final | dev-backend / dev-frontend | Mariana / Eduard / Esteban | pendiente | [RF-17](../01-requerimientos/RF-17.md) |
-| FF-05 | README, documentación, guion de demo, fichas y deck | Final | leader | Eduard | en progreso | [README](../../README.md) |
-| F8-01 | Prueba con cuentas reales de Instagram (si alcanza el tiempo) | F8 | dev-data | Eduard / Leyla | pendiente | [ADR-001](../02-arquitectura/adr/ADR-001-ingesta-instagram.md) |
+| FF-01 | Pulido visual de la ruta de la demo | Final | dev-frontend | Esteban | hecho (v1.5.0) | — |
+| FF-02 | Datos de demo con historia (campañas, visitas, interesados) | Final | dev-backend | Mariana | hecho (v1.5.0) | — |
+| FF-03 | Sugeridos por campaña y avisos de visibilidad | Final | dev-data / dev-backend | Leyla / Esteban | hecho (v1.5.0) | [RF-14](../01-requerimientos/RF-14.md), [RF-15](../01-requerimientos/RF-15.md) |
+| FF-04 | Métricas de campañas y media kit compartible (RF-17) | Final | dev-backend / dev-frontend | Mariana / Eduard / Esteban | hecho (v1.5.0) | [RF-17](../01-requerimientos/RF-17.md) |
+| FF-05 | README, documentación, guion de demo, fichas y deck | Final | leader | Eduard | hecho (v1.5.0) | [README](../../README.md) |
+| F8-01 | Prueba con cuentas reales de Instagram (si alcanza el tiempo) | F8 | dev-data | Eduard / Leyla | hecho parcial: 1 ficha real (@interbank) y hallazgo de calibración | [ADR-001](../02-arquitectura/adr/ADR-001-ingesta-instagram.md) |
