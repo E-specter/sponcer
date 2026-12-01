@@ -45,6 +45,7 @@ function setup(limit = PLENTY) {
   const d = { quotes, campaigns, profiles, bus, now: () => NOW, limiter };
   return {
     events,
+    campaigns,
     create: makeCreateQuote(d),
     transition: makeTransitionQuote(d),
     list: makeListQuotes(d),
@@ -136,11 +137,13 @@ describe('CreateQuote', () => {
   });
 
   it('exige perfil propio, rol marca y campaña propia, activa y existente', async () => {
-    const { create } = setup();
+    const { create, campaigns } = setup();
     const code = async (u: string, body: typeof req) => {
       const r = await create(u, body);
       return !r.ok && r.error.code;
     };
+    const draftId = '00000000-0000-4000-8000-0000000000d1';
+    await campaigns.save({ ...DRAFT_CAMPAIGN, id: draftId, status: 'draft' });
     expect(await code(STRANGER, req)).toBe('FORBIDDEN');
     expect(await code(demoInfluencer.id, { ...req, requesterProfileId: sofi.id })).toBe(
       'FORBIDDEN',
@@ -156,7 +159,7 @@ describe('CreateQuote', () => {
       await code(demoUser.id, {
         ...req,
         requesterProfileId: otherBrand.id,
-        campaignId: DRAFT_CAMPAIGN.id,
+        campaignId: draftId,
       }),
     ).toBe('VALIDATION_ERROR');
   });
