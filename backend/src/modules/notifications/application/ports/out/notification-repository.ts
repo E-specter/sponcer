@@ -4,6 +4,12 @@ export type StoredNotification = Notification & { userId: string };
 
 export interface NotificationRepository {
   add(n: StoredNotification): Promise<void>;
+  /** ¿Ya hay una notificación de ese tipo para el usuario cuyo payload contiene `payload`? */
+  exists(
+    userId: string,
+    kind: StoredNotification['kind'],
+    payload: Record<string, string>,
+  ): Promise<boolean>;
   findById(id: string): Promise<StoredNotification | null>;
   /** Más reciente primero. `offset` es la posición ya consumida. */
   listByUser(

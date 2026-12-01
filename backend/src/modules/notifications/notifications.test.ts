@@ -114,6 +114,37 @@ describe('observers', () => {
   });
 });
 
+describe('avisos de visibilidad', () => {
+  const [actor, target] = [match.brandProfileId, match.creatorProfileId];
+  const kindsOf = async (repo: ReturnType<typeof setup>['repo'], kind: string) =>
+    (await repo.listByUser(ownerOf(target), 0, LARGE_PAGE)).items.filter((n) => n.kind === kind);
+
+  it('InterestExpressed avisa al dueño del destino una sola vez por actor', async () => {
+    const { bus, repo } = setup();
+    const e = {
+      type: 'InterestExpressed',
+      actorProfileId: actor,
+      targetProfileId: target,
+    } as const;
+    bus.publish(e);
+    await flush();
+    bus.publish(e);
+    await flush();
+    const got = await kindsOf(repo, 'interest_received');
+    expect(got).toHaveLength(1);
+    expect(got[0]!.payload).toEqual({ profileId: actor, targetProfileId: target });
+  });
+
+  it('ProfileViewed avisa al dueño del perfil visitado', async () => {
+    const { bus, repo } = setup();
+    bus.publish({ type: 'ProfileViewed', viewerProfileId: actor, viewedProfileId: target });
+    await flush();
+    const got = await kindsOf(repo, 'profile_viewed');
+    expect(got).toHaveLength(1);
+    expect(got[0]!.payload).toEqual({ profileId: actor, targetProfileId: target });
+  });
+});
+
 describe('queries', () => {
   it('lista paginada, más reciente primero, solo las propias', async () => {
     const repo = createMockNotificationRepository();

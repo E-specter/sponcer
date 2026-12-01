@@ -24,9 +24,11 @@ export function subscribeNotificationObservers(d: ObserverDeps): void {
     profileId: string,
     kind: StoredNotification['kind'],
     payload: Record<string, string>,
+    dedupe?: Record<string, string>,
   ): Promise<void> => {
     const userId = await d.profiles.getOwnerUserId(profileId);
     if (!userId) return; // perfil sin reclamar: nadie a quien avisar
+    if (dedupe && (await d.repo.exists(userId, kind, dedupe))) return;
     await d.repo.add({
       id: (d.newId ?? randomUUID)(),
       userId,
@@ -48,6 +50,19 @@ export function subscribeNotificationObservers(d: ObserverDeps): void {
         profileId: e.creatorProfileId,
       }),
     ]);
+  });
+
+  // Un solo aviso por (actor, destino); el evento ya llega deduplicado por día en las visitas.
+  d.bus.subscribe('InterestExpressed', async (e) => {
+    const payload = { profileId: e.actorProfileId, targetProfileId: e.targetProfileId };
+    await notifyProfile(e.targetProfileId, 'interest_received', payload, payload);
+  });
+
+  d.bus.subscribe('ProfileViewed', async (e) => {
+    await notifyProfile(e.viewedProfileId, 'profile_viewed', {
+      profileId: e.viewerProfileId,
+      targetProfileId: e.viewedProfileId,
+    });
   });
 
   d.bus.subscribe('QuoteStatusChanged', async (e) => {

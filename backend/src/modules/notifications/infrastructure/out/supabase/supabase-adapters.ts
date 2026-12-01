@@ -43,6 +43,15 @@ export function createSupabaseNotificationRepository(
     async add(n) {
       unwrap(await table().insert(toRow(n)));
     },
+    async exists(userId, kind, payload) {
+      const res = await table()
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', userId)
+        .eq('kind', kind)
+        .contains('payload', payload);
+      unwrap(res);
+      return (res.count ?? 0) > 0;
+    },
     async findById(id) {
       const row = unwrap(await table().select('*').eq('id', id).maybeSingle<Row>());
       return row ? notificationFromRow(row) : null;
