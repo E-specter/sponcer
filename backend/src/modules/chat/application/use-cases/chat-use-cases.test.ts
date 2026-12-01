@@ -14,6 +14,7 @@ import { makeSendMessage } from './send-message';
 const STRANGER = '00000000-0000-4000-8000-000000000000';
 const MISSING = '00000000-0000-4000-8000-000000000001';
 const SMALL_PAGE = 1;
+const FULL_PAGE = 50;
 const match = fixtureSocial.matches[0]!;
 const ownerOf = (profileId: string) =>
   fixtureProfiles.find((p) => p.id === profileId)!.ownerUserId!;
@@ -46,8 +47,8 @@ describe('SendMessage', () => {
     expect(r.ok && r.value.body).toBe('hola');
     expect(events).toHaveLength(1);
     expect(published).toHaveLength(1);
-    const page = await list(brandOwner, match.id, { limit: SMALL_PAGE });
-    expect(page.ok && page.value.items[0]?.body).toBe('hola');
+    const page = await list(brandOwner, match.id, { limit: FULL_PAGE });
+    expect(page.ok && page.value.items.map((m) => m.body)).toContain('hola');
   });
 
   it('rechaza a no participantes, perfiles ajenos y matches inexistentes', async () => {

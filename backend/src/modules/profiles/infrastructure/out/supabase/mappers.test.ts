@@ -10,6 +10,7 @@ describe('profile mappers', () => {
       status: 'verified' as const,
       owner_user_id: 'u',
       declared: null,
+      media_kit_public: true,
     };
     const p = profileFromRow(row);
     expect(p).toEqual({
@@ -19,6 +20,7 @@ describe('profile mappers', () => {
       status: 'verified',
       ownerUserId: 'u',
       declared: null,
+      mediaKitPublic: true,
     });
     expect(profileToRow(p, new Date(0))).toMatchObject(row);
   });

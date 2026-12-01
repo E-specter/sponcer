@@ -1624,6 +1624,9 @@
                     },
                     "isOwner": {
                       "type": "boolean"
+                    },
+                    "mediaKitPublic": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -1637,7 +1640,8 @@
                     "declared",
                     "classification",
                     "services",
-                    "isOwner"
+                    "isOwner",
+                    "mediaKitPublic"
                   ],
                   "additionalProperties": false
                 }
@@ -2395,6 +2399,9 @@
                     },
                     "isOwner": {
                       "type": "boolean"
+                    },
+                    "mediaKitPublic": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -2408,7 +2415,8 @@
                     "declared",
                     "classification",
                     "services",
-                    "isOwner"
+                    "isOwner",
+                    "mediaKitPublic"
                   ],
                   "additionalProperties": false
                 }
@@ -5266,7 +5274,9 @@
                             "enum": [
                               "match_created",
                               "quote_status_changed",
-                              "message_received"
+                              "message_received",
+                              "interest_received",
+                              "profile_viewed"
                             ]
                           },
                           "payload": {
@@ -5395,7 +5405,9 @@
                       "enum": [
                         "match_created",
                         "quote_status_changed",
-                        "message_received"
+                        "message_received",
+                        "interest_received",
+                        "profile_viewed"
                       ]
                     },
                     "payload": {
@@ -6692,6 +6704,9 @@
                     },
                     "isOwner": {
                       "type": "boolean"
+                    },
+                    "mediaKitPublic": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -6705,7 +6720,8 @@
                     "declared",
                     "classification",
                     "services",
-                    "isOwner"
+                    "isOwner",
+                    "mediaKitPublic"
                   ],
                   "additionalProperties": false
                 }
@@ -8853,6 +8869,1016 @@
                   },
                   "required": [
                     "recorded"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RATE_LIMITED",
+                            "INVALID_TRANSITION",
+                            "UPSTREAM_ERROR",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/campaigns/{campaignId}/suggestions": {
+      "get": {
+        "operationId": "campaignSuggestions",
+        "summary": "Creadores sugeridos para una campaña según sus nichos y ciudades objetivo",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "profileId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 8,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "card": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "handle": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9._]{1,30}$"
+                          },
+                          "role": {
+                            "type": "string",
+                            "enum": [
+                              "creator",
+                              "brand"
+                            ]
+                          },
+                          "fullName": {
+                            "type": "string"
+                          },
+                          "profilePicUrl": {
+                            "nullable": true,
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uri"
+                              },
+                              {
+                                "type": "string",
+                                "pattern": "^\\/(?!\\/)(?!.*\\.\\.)[\\w./-]+$"
+                              }
+                            ]
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "unclaimed",
+                              "verified",
+                              "removed"
+                            ]
+                          },
+                          "niches": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "moda",
+                                "belleza",
+                                "fitness",
+                                "deportes",
+                                "gastronomia",
+                                "viajes",
+                                "tecnologia",
+                                "gaming",
+                                "musica",
+                                "entretenimiento",
+                                "educacion",
+                                "finanzas",
+                                "salud-bienestar",
+                                "familia-maternidad",
+                                "mascotas",
+                                "arte-diseno",
+                                "emprendimiento",
+                                "hogar-deco",
+                                "automotriz",
+                                "lifestyle"
+                              ]
+                            }
+                          },
+                          "tier": {
+                            "type": "string",
+                            "enum": [
+                              "nano",
+                              "micro",
+                              "mid",
+                              "macro",
+                              "mega"
+                            ]
+                          },
+                          "followers": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "engagementRate": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "sector": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "moda-retail",
+                              "belleza-cuidado-personal",
+                              "alimentos-bebidas",
+                              "restaurantes",
+                              "tecnologia",
+                              "salud",
+                              "educacion",
+                              "finanzas-seguros",
+                              "turismo-hoteleria",
+                              "entretenimiento-medios",
+                              "deporte",
+                              "hogar",
+                              "automotriz",
+                              "servicios",
+                              "otro"
+                            ]
+                          },
+                          "minServicePricePen": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1000000
+                          },
+                          "budgetMaxPen": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1000000
+                          },
+                          "city": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "lima",
+                              "arequipa",
+                              "trujillo",
+                              "chiclayo",
+                              "piura",
+                              "cusco",
+                              "iquitos",
+                              "huancayo",
+                              "tacna",
+                              "ica",
+                              "juliaca",
+                              "puno",
+                              "pucallpa",
+                              "chimbote",
+                              "cajamarca",
+                              "ayacucho",
+                              "huaraz",
+                              "tarapoto",
+                              "otra"
+                            ]
+                          },
+                          "bio": {
+                            "nullable": true,
+                            "type": "string",
+                            "maxLength": 161
+                          },
+                          "bioSource": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "declared",
+                              "instagram"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "handle",
+                          "role",
+                          "fullName",
+                          "profilePicUrl",
+                          "status",
+                          "niches",
+                          "tier",
+                          "followers",
+                          "engagementRate",
+                          "sector",
+                          "minServicePricePen",
+                          "budgetMaxPen",
+                          "city",
+                          "bio",
+                          "bioSource"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "score": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "reasons": {
+                        "maxItems": 2,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "similarity",
+                            "niches",
+                            "budget",
+                            "engagement"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "card",
+                      "score",
+                      "reasons"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RATE_LIMITED",
+                            "INVALID_TRANSITION",
+                            "UPSTREAM_ERROR",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/campaign-metrics": {
+      "get": {
+        "operationId": "campaignMetrics",
+        "summary": "Métricas de las campañas de una marca propia (panel de la Empresa)",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "profileId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "totals": {
+                      "type": "object",
+                      "properties": {
+                        "committedPen": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "quotes": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "byStatus": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "acceptanceRate": {
+                          "nullable": true,
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "creatorsQuoted": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "estimatedReach": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "campaigns": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "budgetPen": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "committedPen",
+                        "quotes",
+                        "byStatus",
+                        "acceptanceRate",
+                        "creatorsQuoted",
+                        "estimatedReach",
+                        "campaigns",
+                        "budgetPen"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "campaigns": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "campaign": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "season",
+                                  "general",
+                                  "segment",
+                                  "other"
+                                ]
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "draft",
+                                  "active",
+                                  "closed"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "kind",
+                              "status"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "budgetPen": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1000000
+                          },
+                          "committedPen": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "quotes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "byStatus": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "acceptanceRate": {
+                            "nullable": true,
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "creatorsQuoted": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "estimatedReach": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "campaign",
+                          "budgetPen",
+                          "committedPen",
+                          "quotes",
+                          "byStatus",
+                          "acceptanceRate",
+                          "creatorsQuoted",
+                          "estimatedReach"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "totals",
+                    "campaigns"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RATE_LIMITED",
+                            "INVALID_TRANSITION",
+                            "UPSTREAM_ERROR",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/media-kit/{handle}": {
+      "get": {
+        "operationId": "getMediaKit",
+        "summary": "Media kit público de un influencer (404 si no lo publicó)",
+        "security": [],
+        "parameters": [
+          {
+            "name": "handle",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "card": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "handle": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9._]{1,30}$"
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "creator",
+                            "brand"
+                          ]
+                        },
+                        "fullName": {
+                          "type": "string"
+                        },
+                        "profilePicUrl": {
+                          "nullable": true,
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\/(?!\\/)(?!.*\\.\\.)[\\w./-]+$"
+                            }
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "unclaimed",
+                            "verified",
+                            "removed"
+                          ]
+                        },
+                        "niches": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "moda",
+                              "belleza",
+                              "fitness",
+                              "deportes",
+                              "gastronomia",
+                              "viajes",
+                              "tecnologia",
+                              "gaming",
+                              "musica",
+                              "entretenimiento",
+                              "educacion",
+                              "finanzas",
+                              "salud-bienestar",
+                              "familia-maternidad",
+                              "mascotas",
+                              "arte-diseno",
+                              "emprendimiento",
+                              "hogar-deco",
+                              "automotriz",
+                              "lifestyle"
+                            ]
+                          }
+                        },
+                        "tier": {
+                          "type": "string",
+                          "enum": [
+                            "nano",
+                            "micro",
+                            "mid",
+                            "macro",
+                            "mega"
+                          ]
+                        },
+                        "followers": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "engagementRate": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "sector": {
+                          "nullable": true,
+                          "type": "string",
+                          "enum": [
+                            "moda-retail",
+                            "belleza-cuidado-personal",
+                            "alimentos-bebidas",
+                            "restaurantes",
+                            "tecnologia",
+                            "salud",
+                            "educacion",
+                            "finanzas-seguros",
+                            "turismo-hoteleria",
+                            "entretenimiento-medios",
+                            "deporte",
+                            "hogar",
+                            "automotriz",
+                            "servicios",
+                            "otro"
+                          ]
+                        },
+                        "minServicePricePen": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1000000
+                        },
+                        "budgetMaxPen": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1000000
+                        },
+                        "city": {
+                          "nullable": true,
+                          "type": "string",
+                          "enum": [
+                            "lima",
+                            "arequipa",
+                            "trujillo",
+                            "chiclayo",
+                            "piura",
+                            "cusco",
+                            "iquitos",
+                            "huancayo",
+                            "tacna",
+                            "ica",
+                            "juliaca",
+                            "puno",
+                            "pucallpa",
+                            "chimbote",
+                            "cajamarca",
+                            "ayacucho",
+                            "huaraz",
+                            "tarapoto",
+                            "otra"
+                          ]
+                        },
+                        "bio": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 161
+                        },
+                        "bioSource": {
+                          "nullable": true,
+                          "type": "string",
+                          "enum": [
+                            "declared",
+                            "instagram"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "handle",
+                        "role",
+                        "fullName",
+                        "profilePicUrl",
+                        "status",
+                        "niches",
+                        "tier",
+                        "followers",
+                        "engagementRate",
+                        "sector",
+                        "minServicePricePen",
+                        "budgetMaxPen",
+                        "city",
+                        "bio",
+                        "bioSource"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "ingested": {
+                      "type": "object",
+                      "properties": {
+                        "followers": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "postsCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "isVerified": {
+                          "type": "boolean"
+                        },
+                        "externalUrl": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "fetchedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        }
+                      },
+                      "required": [
+                        "followers",
+                        "postsCount",
+                        "isVerified",
+                        "externalUrl",
+                        "fetchedAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "services": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "publicacion-patrocinada",
+                              "canje",
+                              "embajador",
+                              "evento",
+                              "contenido-ugc"
+                            ]
+                          },
+                          "format": {
+                            "type": "string",
+                            "enum": [
+                              "post",
+                              "reel",
+                              "story",
+                              "live",
+                              "combo"
+                            ]
+                          },
+                          "pricePen": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1000000
+                          },
+                          "description": {
+                            "type": "string",
+                            "maxLength": 280
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "format",
+                          "pricePen",
+                          "description",
+                          "id"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    }
+                  },
+                  "required": [
+                    "card",
+                    "ingested",
+                    "services",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RATE_LIMITED",
+                            "INVALID_TRANSITION",
+                            "UPSTREAM_ERROR",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profileId}/media-kit": {
+      "post": {
+        "operationId": "setMediaKitVisibility",
+        "summary": "Publica u oculta el media kit de un perfil creator propio",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "profileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "public": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "public"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "public": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "public"
                   ],
                   "additionalProperties": false
                 }

@@ -20,3 +20,9 @@ export const createQuotes = (body: z.input<typeof CreateQuoteRequest>) =>
   callBff('createQuote', { body });
 
 export const loadProfile = (handle: string) => callBff('getProfile', { params: { handle } });
+
+export const loadSuggestions = (campaignId: string, profileId: string) =>
+  callBff('campaignSuggestions', { params: { campaignId }, query: { profileId } });
+
+export const loadCampaignMetrics = (profileId: string) =>
+  callBff('campaignMetrics', { query: { profileId } });

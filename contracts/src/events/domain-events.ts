@@ -10,7 +10,11 @@ export type DomainEvent =
   | { type: 'ProfileClassified'; profileId: string }
   | { type: 'MatchCreated'; matchId: string; creatorProfileId: string; brandProfileId: string }
   | { type: 'QuoteStatusChanged'; quoteId: string; from: QuoteStatus | null; to: QuoteStatus }
-  | { type: 'MessageSent'; messageId: string; matchId: string; senderProfileId: string };
+  | { type: 'MessageSent'; messageId: string; matchId: string; senderProfileId: string }
+  /** Interés sin match todavía (si crea match, se emite MatchCreated en su lugar). */
+  | { type: 'InterestExpressed'; actorProfileId: string; targetProfileId: string }
+  /** Visita registrada por recordProfileView (ya deduplicada por día). */
+  | { type: 'ProfileViewed'; viewerProfileId: string; viewedProfileId: string };
 
 export type DomainEventType = DomainEvent['type'];
 export type EventOf<T extends DomainEventType> = Extract<DomainEvent, { type: T }>;

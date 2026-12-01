@@ -31,6 +31,7 @@ const HOUR_MS = 60 * MINUTE_MS;
 const CLAIM_LIMIT_PER_MINUTE = 30;
 const REMOVAL_LIMIT_PER_HOUR = 20;
 const REGISTER_LIMIT_PER_HOUR = 5;
+const MEDIA_KIT_LIMIT_PER_MINUTE = 60;
 
 /** Rate limit por IP en endpoints públicos o caros. Cada `createApp` crea contadores propios. */
 // shortcut: tras un proxy hay que configurar `trust proxy`, si no todos comparten IP; al desplegar.
@@ -74,6 +75,7 @@ export function createApp(deps: AppDeps) {
   app.use(deps.authMiddleware);
   app.post(api.startClaim.path, limiter(MINUTE_MS, CLAIM_LIMIT_PER_MINUTE));
   app.post(api.verifyClaim.path, limiter(MINUTE_MS, CLAIM_LIMIT_PER_MINUTE));
+  app.get(api.getMediaKit.path, limiter(MINUTE_MS, MEDIA_KIT_LIMIT_PER_MINUTE));
   app.post(api.requestRemoval.path, limiter(HOUR_MS, REMOVAL_LIMIT_PER_HOUR));
   app.post(
     api.register.path,

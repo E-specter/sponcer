@@ -8,6 +8,7 @@ export interface ProfileRow {
   status: ProfileStatus;
   owner_user_id: string | null;
   declared: unknown;
+  media_kit_public: boolean;
 }
 
 export interface ServiceRow {
@@ -26,6 +27,7 @@ export const profileFromRow = (r: ProfileRow): Profile => ({
   status: r.status,
   ownerUserId: r.owner_user_id,
   declared: r.declared ? Declared.parse(r.declared) : null,
+  mediaKitPublic: r.media_kit_public,
 });
 
 export const profileToRow = (p: Profile, now: Date) => ({
@@ -35,6 +37,7 @@ export const profileToRow = (p: Profile, now: Date) => ({
   status: p.status,
   owner_user_id: p.ownerUserId,
   declared: p.declared,
+  media_kit_public: p.mediaKitPublic ?? false,
   updated_at: now.toISOString(),
 });
 

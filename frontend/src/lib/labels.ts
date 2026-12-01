@@ -153,7 +153,16 @@ const dateFormat = new Intl.DateTimeFormat('es-PE', {
 });
 
 export const formatCount = (n: number): string => numberFormat.format(n);
+/** Número compacto estable (sin depender del ICU del entorno): 1,2 M · 350 mil. */
+export const formatCompact = (n: number): string => {
+  const [div, unit] = n >= 1e6 ? [1e6, ' M'] : n >= 1e3 ? [1e3, ' mil'] : [1, ''];
+  const v = Math.round((n / div) * 10) / 10;
+  return `${String(v).replace('.', ',')}${unit}`;
+};
 export const formatPen = (n: number): string => moneyFormat.format(n);
+const dayFormat = new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium', timeZone: 'UTC' });
+/** Fecha calendario (YYYY-MM-DD) sin hora ni desfase de zona. */
+export const formatDay = (ymd: string): string => dayFormat.format(new Date(`${ymd}T00:00:00Z`));
 export const formatDate = (iso: string): string => dateFormat.format(new Date(iso));
 export const formatPercent = (n: number): string => `${n.toFixed(1)} %`;
 

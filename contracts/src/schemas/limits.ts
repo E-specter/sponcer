@@ -40,3 +40,7 @@ export const MAX_CAMPAIGN_CITIES = 5;
 export const MAX_BULK_QUOTES = 20;
 /** Límite anti-abuso de cotizaciones por marca y por hora (ya no se exige match). */
 export const QUOTES_PER_BRAND_PER_HOUR = 60;
+
+// ---- Complementos presentación final ----
+export const MAX_SUGGESTIONS = 20;
+export const DEFAULT_SUGGESTIONS = 8;

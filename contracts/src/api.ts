@@ -3,7 +3,10 @@ import { RegisterRequest } from './schemas/accounts';
 import { Claim, Me, StartClaimRequest, VerifyClaimResult } from './schemas/auth';
 import {
   Campaign,
+  CampaignMetricsQuery,
+  CampaignMetricsSummary,
   CampaignQuery,
+  CampaignSuggestionsQuery,
   CampaignsQuery,
   CreateCampaignRequest,
   UpdateCampaignRequest,
@@ -28,6 +31,8 @@ import {
 import { Message, MessagesQuery, Notification, SendMessageRequest } from './schemas/messaging';
 import {
   Declared,
+  MediaKit,
+  MediaKitVisibility,
   ProfileDetail,
   PutServicesRequest,
   RemovalRequest,
@@ -293,6 +298,34 @@ export const api = {
     summary: 'Registra la visita de un perfil propio a una ficha (una por día)',
     body: RecordViewRequest,
     response: RecordViewResult,
+  },
+  campaignSuggestions: {
+    method: 'get',
+    path: '/api/v1/campaigns/:campaignId/suggestions',
+    summary: 'Creadores sugeridos para una campaña según sus nichos y ciudades objetivo',
+    query: CampaignSuggestionsQuery,
+    response: z.array(FeedItem),
+  },
+  campaignMetrics: {
+    method: 'get',
+    path: '/api/v1/campaign-metrics',
+    summary: 'Métricas de las campañas de una marca propia (panel de la Empresa)',
+    query: CampaignMetricsQuery,
+    response: CampaignMetricsSummary,
+  },
+  getMediaKit: {
+    method: 'get',
+    path: '/api/v1/media-kit/:handle',
+    summary: 'Media kit público de un influencer (404 si no lo publicó)',
+    response: MediaKit,
+    auth: false,
+  },
+  setMediaKitVisibility: {
+    method: 'post',
+    path: '/api/v1/profiles/:profileId/media-kit',
+    summary: 'Publica u oculta el media kit de un perfil creator propio',
+    body: MediaKitVisibility,
+    response: MediaKitVisibility,
   },
 } as const satisfies Record<string, Endpoint>;
 

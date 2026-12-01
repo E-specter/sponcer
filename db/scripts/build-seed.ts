@@ -22,6 +22,10 @@ const nullable = <T>(v: T | null | undefined, f: (x: T) => Sql): Sql =>
 const num = (v: number): Sql => String(v);
 const json = (v: unknown): Sql => `${str(JSON.stringify(v))}::jsonb`;
 const ts = (v: string): Sql => `${str(v)}::timestamptz`;
+// Fechas sociales relativas a now(): los fixtures están fechados respecto a REF_NOW y el seed los desplaza a la fecha de carga.
+const REF_NOW = Date.parse('2026-12-01T12:00:00Z');
+const rel = (v: string): Sql =>
+  `now() - interval '${Math.round((REF_NOW - Date.parse(v)) / 1000)} seconds'`;
 const uuid = (v: string): Sql => `${str(v)}::uuid`;
 const textArray = (v: string[]): Sql => `array[${v.map(str).join(', ')}]::text[]`;
 
@@ -155,7 +159,16 @@ const companyByOwner = new Map(
 
 const profiles = insert(
   'public.profiles',
-  ['id', 'ig_handle', 'role', 'status', 'owner_user_id', 'company_id', 'declared'],
+  [
+    'id',
+    'ig_handle',
+    'role',
+    'status',
+    'owner_user_id',
+    'company_id',
+    'declared',
+    'media_kit_public',
+  ],
   fixtureProfiles.map((p) => [
     uuid(p.id),
     str(p.snapshot.handle),
@@ -165,6 +178,8 @@ const profiles = insert(
     // Solo las marcas con dueño cuelgan de su empresa.
     nullable(p.role === 'brand' && p.ownerUserId ? companyByOwner.get(p.ownerUserId) : null, uuid),
     nullable(p.declared, json),
+    // La influencer demo publica su media kit para la presentación.
+    String(p.snapshot.handle === 'sofi.moda.demo'),
   ]),
 );
 
@@ -197,8 +212,8 @@ const campaigns = insert(
     textArray(c.targetNiches),
     textArray(c.targetCities),
     str(c.status),
-    ts(c.createdAt),
-    ts(c.updatedAt),
+    rel(c.createdAt),
+    rel(c.updatedAt),
   ]),
 );
 
@@ -236,7 +251,7 @@ const interactions = insert(
     uuid(i.actorProfileId),
     uuid(i.targetProfileId),
     str(i.kind),
-    ts(i.createdAt),
+    rel(i.createdAt),
   ]),
 );
 
@@ -247,7 +262,7 @@ const matches = insert(
     uuid(m.id),
     uuid(m.creatorProfileId),
     uuid(m.brandProfileId),
-    ts(m.createdAt),
+    rel(m.createdAt),
   ]),
 );
 
@@ -259,7 +274,7 @@ const messages = insert(
     uuid(m.matchId),
     uuid(m.senderProfileId),
     str(m.body),
-    ts(m.createdAt),
+    rel(m.createdAt),
   ]),
 );
 
@@ -286,8 +301,8 @@ const quotes = insert(
     str(q.status),
     nullable(q.amountPen, num),
     str(q.message),
-    ts(q.createdAt),
-    ts(q.updatedAt),
+    rel(q.createdAt),
+    rel(q.updatedAt),
   ]),
 );
 
@@ -301,7 +316,7 @@ const quoteEvents = insert(
       str(e.to),
       uuid(e.actorProfileId),
       nullable(e.note, str),
-      ts(e.at),
+      rel(e.at),
     ]),
   ),
 );
@@ -314,8 +329,45 @@ const notifications = insert(
     uuid(n.userId),
     str(n.kind),
     json(n.payload),
-    nullable(n.readAt, ts),
-    ts(n.createdAt),
+    nullable(n.readAt, rel),
+    rel(n.createdAt),
+  ]),
+);
+
+// Visitas demo (viewer, visto, días atrás): solo entre tipos opuestos, repartidas en 30 días y varias en los últimos 7.
+const handleId = (h: string) => fixtureProfiles.find((p) => p.snapshot.handle === h)!.id;
+const VIEWS: [string, string, number][] = [
+  ['kallpa.sport.demo', 'sofi.moda.demo', 2],
+  ['kallpa.sport.demo', 'sofi.moda.demo', 9],
+  ['nube.tech.demo', 'sofi.moda.demo', 5],
+  ['nube.tech.demo', 'sofi.moda.demo', 20],
+  ['flor.cosmetica.demo', 'sofi.moda.demo', 1],
+  ['flor.cosmetica.demo', 'sofi.moda.demo', 12],
+  ['pata.feliz.demo', 'sofi.moda.demo', 27],
+  ['andina.snacks.demo', 'sofi.moda.demo', 3],
+  ['rumbo.viajes.demo', 'sofi.moda.demo', 6],
+  ['rumbo.viajes.demo', 'sofi.moda.demo', 15],
+  ['valeria.fitness.demo', 'andina.snacks.demo', 1],
+  ['camila.gastronomia.demo', 'andina.snacks.demo', 4],
+  ['camila.gastronomia.demo', 'andina.snacks.demo', 18],
+  ['daniela.musica.demo', 'andina.snacks.demo', 6],
+  ['daniela.musica.demo', 'andina.snacks.demo', 22],
+  ['micaela.automotriz.demo', 'andina.snacks.demo', 10],
+  ['diego.belleza.demo', 'andina.snacks.demo', 2],
+  ['lucia.tecnologia.demo', 'andina.snacks.demo', 14],
+  ['lucia.tecnologia.demo', 'andina.snacks.demo', 28],
+  ['sofi.moda.demo', 'andina.snacks.demo', 3],
+  ['sofi.moda.demo', 'rumbo.viajes.demo', 4],
+];
+const profileViews = insert(
+  'public.profile_views',
+  ['viewer_profile_id', 'viewed_profile_id', 'viewed_on', 'count', 'last_at'],
+  VIEWS.map(([v, t, d]) => [
+    uuid(handleId(v)),
+    uuid(handleId(t)),
+    `(now() - interval '${d} days')::date`,
+    num(1 + (d % 3)),
+    `now() - interval '${d} days'`,
   ]),
 );
 
@@ -336,6 +388,7 @@ const sql = [
   quotes,
   quoteEvents,
   notifications,
+  profileViews,
 ].join('\n');
 
 writeFileSync(OUT_PATH, sql);

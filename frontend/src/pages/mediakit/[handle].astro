@@ -1,0 +1,128 @@
+---
+import Public from '../../layouts/Public.astro';
+import { ApiError, call } from '../../lib/api';
+import { Chip } from '../../components/ui/Chip';
+import {
+  CITY_LABEL,
+  NICHE_LABEL,
+  SERVICE_FORMAT_LABEL,
+  SERVICE_TYPE_LABEL,
+  TIER_LABEL,
+  formatCompact,
+  formatDate,
+  formatPen,
+  formatPercent,
+} from '../../lib/labels';
+
+const handle = Astro.params.handle ?? '';
+// Misma IP que el BFF: sin ella el límite por IP de la API sería global.
+const clientIp =
+  Astro.request.headers.get('cf-connecting-ip') ??
+  Astro.request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+  Astro.clientAddress;
+let kit = null;
+let busy = false;
+try {
+  kit = await call('getMediaKit', { params: { handle }, clientIp });
+} catch (e) {
+  if (e instanceof ApiError && e.code === 'RATE_LIMITED') {
+    busy = true;
+    Astro.response.status = 429;
+  } else if (e instanceof ApiError && e.code === 'NOT_FOUND') Astro.response.status = 404;
+  else throw e;
+}
+const card = kit?.card;
+const name = card ? card.fullName || `@${card.handle}` : '';
+const description = card
+  ? `Media kit de ${name}: ${formatCompact(card.followers)} seguidores, ${card.niches.map((n) => NICHE_LABEL[n]).join(', ')}.`
+  : undefined;
+---
+
+<Public
+  title={kit && card ? `Media kit de ${name}` : busy ? 'Media kit no disponible por ahora' : 'Media kit no encontrado'}
+  description={description}
+  bare
+>
+  {
+    !kit || !card ? (
+      <div class="kit">
+        <section class="card">
+          <h1>{busy ? 'Demasiadas visitas' : 'Media kit no disponible'}</h1>
+          <p>
+            {busy ? 'Hay muchas visitas en este momento. Vuelve a intentarlo en un minuto.' : `@${handle} no publicó su media kit o no existe.`}
+          </p>
+          <a class="btn" href="/">Ir a Sponcer</a>
+        </section>
+      </div>
+    ) : (
+      <article class="kit" aria-labelledby="kit-nombre">
+        <header class="kit-hero">
+          {card.profilePicUrl ? (
+            <img class="kit-photo" src={card.profilePicUrl} alt={`Foto de ${name}`} width="128" height="128" />
+          ) : (
+            <span class="kit-photo" aria-hidden="true" />
+          )}
+          <div>
+            <p class="eyebrow">Media kit · Influencer</p>
+            <h1 id="kit-nombre">{name}</h1>
+            <p class="muted">
+              @{card.handle}
+              {card.city ? ` · ${CITY_LABEL[card.city]}` : ''}
+              {kit.ingested.isVerified ? ' · Cuenta verificada en Instagram' : ''}
+            </p>
+            <p class="row" aria-label="Nichos">
+              {card.niches.map((n) => <Chip>{NICHE_LABEL[n]}</Chip>)}
+            </p>
+          </div>
+        </header>
+
+        {card.bio && <p class="lead" style="margin-top: var(--space-1-5)">{card.bio}</p>}
+
+        <section aria-labelledby="kit-metricas">
+          <h2 class="sr-only" id="kit-metricas">Métricas públicas</h2>
+          <dl class="kit-stats">
+            <div><dt>Seguidores</dt><dd>{formatCompact(kit.ingested.followers)}</dd></div>
+            <div><dt>Interacción</dt><dd>
+                {card.engagementRate > 0 ? (
+                  formatPercent(card.engagementRate)
+                ) : (
+                  <>
+                    <span aria-hidden="true">—</span>
+                    <span class="sr-only">sin datos suficientes</span>
+                  </>
+                )}
+              </dd></div>
+            <div><dt>Publicaciones</dt><dd>{formatCompact(kit.ingested.postsCount)}</dd></div>
+            <div><dt>Tamaño</dt><dd>{TIER_LABEL[card.tier]}</dd></div>
+          </dl>
+          <p class="small muted">
+            Datos públicos de Instagram al {formatDate(kit.ingested.fetchedAt)}; nichos y servicios los declara el
+            influencer en Sponcer.
+          </p>
+        </section>
+
+        <section aria-labelledby="kit-servicios" class="stack">
+          <h2 id="kit-servicios">Servicios y tarifas</h2>
+          {kit.services.length === 0 && <p class="muted">Aún no publica servicios.</p>}
+          <ul class="kit-services">
+            {
+              kit.services.map((s) => (
+                <li>
+                  <div>
+                    <strong>{SERVICE_TYPE_LABEL[s.type]} · {SERVICE_FORMAT_LABEL[s.format]}</strong>
+                    <p class="small muted">{s.description}</p>
+                  </div>
+                  <span class="kit-price">{formatPen(s.pricePen)}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <p class="kit-cta">
+          <a class="btn" href={`/perfil/${card.handle}`}>Contactar en Sponcer</a>
+        </p>
+      </article>
+    )
+  }
+</Public>

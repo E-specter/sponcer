@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { api } from '@sponcer/contracts';
 import { registerEndpoint } from '../../../../../shared/http/register-endpoint';
 import type {
+  CampaignSuggestions,
   GetFeed,
   Interact,
   ListMatches,
@@ -19,6 +20,7 @@ export interface MatchingUseCases {
   visibilitySummary: GetVisibilitySummary;
   listVisibility: ListVisibility;
   recordProfileView: RecordProfileView;
+  campaignSuggestions: CampaignSuggestions;
 }
 
 export function createMatchingRouter(uc: MatchingUseCases): Router {
@@ -34,6 +36,9 @@ export function createMatchingRouter(uc: MatchingUseCases): Router {
   );
   registerEndpoint(router, api.recordProfileView, ({ params, body, user }) =>
     uc.recordProfileView(user, params.profileId, body),
+  );
+  registerEndpoint(router, api.campaignSuggestions, ({ params, query, user }) =>
+    uc.campaignSuggestions(user.userId, params.campaignId, query),
   );
   return router;
 }

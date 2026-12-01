@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ProfileCard } from '@sponcer/contracts';
 import { createInMemoryProfileViewRepository } from '../../infrastructure/out/mock/mock-adapters';
 import type { Interaction, MatchRecord } from '../../domain/candidate';
+import { createEventBus } from '../../../../shared/events/event-bus';
 import { makeGetVisibilitySummary, makeListVisibility } from './visibility';
 
 const ME = 'me';
@@ -51,6 +52,7 @@ async function setup(removed: string[] = []) {
     },
     views,
     isAdmin: async () => false,
+    bus: createEventBus(),
     now: () => NOW,
   };
   return { deps, views };

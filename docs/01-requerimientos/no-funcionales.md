@@ -25,6 +25,8 @@ ultima_actualizacion: 2026-11-25
   - hay una página `/privacidad` con la finalidad, el responsable, el origen de los datos y los derechos ARCO;
   - el consentimiento se registra al crear la cuenta y al reclamar un perfil.
 - **Fichas previas (RF-01):** solo de cuentas profesionales, visibles solo para usuarios autenticados y con `noindex`.
+- **Media kit (RF-17):** página pública opcional que solo el influencer dueño publica u oculta (oculta por defecto). Muestra datos públicos de Instagram, nichos y servicios con tarifas; nunca correo, documento ni identificadores de usuario. Responde 404 si no está publicada o si la ficha fue retirada.
+- **Visibilidad (RF-15):** las visitas guardan solo quién, a quién y qué día, entre usuarios autenticados de tipo opuesto; los avisos de visibilidad se borran al retirar la ficha del actor.
 - **Derechos ARCO / exclusión:** cualquier titular puede pedir la exclusión y el borrado de su ficha (`RequestProfileRemoval`). El handle excluido queda en una lista de bloqueo para la ingesta.
 - **Revisión de exclusiones pendientes** (pedidos de titulares sin cuenta o no verificados):
   - **Plazo y responsable:** Eduard los revisa al menos una vez por semana y siempre antes de cada demo. Una vez confirmada la titularidad, se aplican en un plazo máximo de 10 días hábiles, como pide la Ley 29733 para los derechos ARCO.

@@ -18,6 +18,13 @@ ultima_actualizacion: 2026-11-25
 | Engagement | Promedio de (likes + comentarios) dividido entre los seguidores, sobre los últimos posts |
 | Interés | Acción unilateral sobre una tarjeta del feed |
 | Match | Interés mutuo entre un perfil creador y un perfil marca. Habilita el chat |
-| Cotización | Solicitud sobre un servicio del creador, con una máquina de estados |
+| Cotización | Propuesta de una marca a un influencer dentro de una campaña, sobre un servicio de su catálogo o abierta, con una máquina de estados. No requiere match (RF-14) |
+| Empresa | Tipo de cuenta de una persona natural (DNI o RUC 10) o jurídica (RUC 20) que administra una o más marcas (RF-16) |
+| Influencer | Tipo de cuenta que administra uno o más perfiles de creador (RF-16) |
+| Marca | Perfil de Instagram de una empresa; cada marca tiene sus propios matches, cotizaciones y campañas |
+| Campaña | Agrupa las cotizaciones de una marca: tipo (temporada, general, segmento u otro), fechas, presupuesto y objetivos (RF-14) |
+| Propuesta abierta | Cotización sin servicio del catálogo del influencer |
+| Visibilidad | Quién marcó interés sin match o visitó la ficha de un perfil (RF-15) |
+| Media kit | Página pública opcional de un influencer para compartir fuera de Sponcer (RF-17) |
 | Slice | Módulo vertical del backend organizado como un hexágono |
 | Adaptador mock | Implementación de un puerto con datos semilla (`contracts/fixtures`) |

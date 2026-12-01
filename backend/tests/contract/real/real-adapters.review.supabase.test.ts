@@ -173,9 +173,14 @@ describe.skipIf(!hasSupabase)('F2-B · revisión de adaptadores reales (Supabase
         message: 'hola',
       });
       expect(quote.status, JSON.stringify(quote.body)).toBe(STATUS.OK);
-      expect(quote.body.created).toHaveLength(1);
-      const res = await asDemo('put', servicesPath, { services: [] });
-      expect(res.status).toBe(STATUS.CONFLICT);
+      try {
+        expect(quote.body.created).toHaveLength(1);
+        const res = await asDemo('put', servicesPath, { services: [] });
+        expect(res.status).toBe(STATUS.CONFLICT);
+      } finally {
+        // La campaña cuelga de la marca del seed (Andina): sin borrarla, cada corrida ensucia las métricas de la demo.
+        await sb.from('campaigns').delete().eq('id', campaign.body.id);
+      }
     });
 
     it('un cuerpo inválido no llega a la BD (400 antes del adaptador)', async () => {
@@ -198,6 +203,8 @@ describe.skipIf(!hasSupabase)('F2-B · revisión de adaptadores reales (Supabase
         status: 'verified' as const,
         ownerUserId: owner.id,
         declared: SEED_CREATOR_DECLARED,
+        // El adaptador real siempre devuelve la columna (default false); el mock la omite (FIN-B1 en el reporte final).
+        mediaKitPublic: false,
       };
       await repo.save(profile);
       expect(await repo.findById(profile.id)).toEqual(profile);

@@ -1,5 +1,6 @@
 import type {
   Campaign,
+  CampaignMetricsSummary,
   CreateCampaignRequest,
   CreateQuoteRequest,
   CreateQuotesResult,
@@ -39,7 +40,19 @@ export type UpdateCampaign = (
   req: UpdateCampaignRequest,
 ) => R<Campaign>;
 
+export type CampaignMetricsUseCase = (
+  userId: string,
+  profileId: string,
+) => R<CampaignMetricsSummary>;
+
 /** API pública del slice (la consume notifications para resolver contrapartes). */
 export interface QuotesApi {
   getQuote(quoteId: string): Promise<QuoteRecord | null>;
+  /** Lectura para matching (sugeridos): dueña, objetivos y creadores con cotización abierta. */
+  getCampaignTargets(campaignId: string): Promise<{
+    brandProfileId: string;
+    targetNiches: string[];
+    targetCities: string[];
+    quotedCreatorIds: string[];
+  } | null>;
 }

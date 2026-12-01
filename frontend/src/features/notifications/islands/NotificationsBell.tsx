@@ -3,7 +3,7 @@ import { Bell } from 'lucide-react';
 import type { Notification } from '@sponcer/contracts';
 import { formatDate } from '../../../lib/labels';
 import { listNotifications, markRead } from '../api/notifications';
-import { KIND_TEXT, hrefFor } from '../notification-text';
+import { textFor, hrefFor } from '../notification-text';
 import { subscribeNotifications } from '../api/realtime';
 
 const ICON_SIZE = 18;
@@ -69,7 +69,7 @@ export default function NotificationsBell() {
           <ul>
             {items.map((n) => (
               <li key={n.id}>
-                <a href={hrefFor(n)}>{KIND_TEXT[n.kind]}</a>
+                <a href={hrefFor(n)}>{textFor(n)}</a>
                 <div className="small muted">{formatDate(n.createdAt)}</div>
                 {n.readAt ? (
                   <span className="small muted">Leída</span>

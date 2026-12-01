@@ -136,10 +136,14 @@ VIEWPORTS.forEach(({ name, width, height }) => {
     test('/visibilidad: interesados y visitas', async ({ page, context }) => {
       await loginAs(context, creator.user, 'creator');
       await visit(page, '/visibilidad');
-      await expect(page.getByRole('listitem').filter({ hasText: brand.handle })).toHaveCount(1);
+      await expect(
+        page.locator('.vis-list').getByRole('listitem').filter({ hasText: brand.handle }),
+      ).toHaveCount(1);
       expect(await violationsOf(page), 'interesados').toEqual([]);
       await page.getByRole('tab', { name: /Visitas/ }).click();
-      await expect(page.getByRole('listitem').filter({ hasText: brand.handle })).toHaveCount(1);
+      await expect(
+        page.locator('.vis-list').getByRole('listitem').filter({ hasText: brand.handle }),
+      ).toHaveCount(1);
       expect(await violationsOf(page), 'visitas').toEqual([]);
     });
   });

@@ -19,7 +19,7 @@ import { createIngestionModule } from './modules/ingestion';
 import { createMatchingModule } from './modules/matching';
 import { createNotificationsModule } from './modules/notifications';
 import { createProfilesModule } from './modules/profiles';
-import { createQuotesModule } from './modules/quotes';
+import { createQuotesModule, type QuotesApi } from './modules/quotes';
 
 export function composeApp(env: Env, opts: { now?: () => Date } = {}) {
   const { now } = opts;
@@ -93,6 +93,8 @@ export function composeApp(env: Env, opts: { now?: () => Date } = {}) {
     if (!r.ok) logger.warn(`no se pudo ingestar ${e.igHandle}`, r.error.message);
   });
 
+  // matching consulta campañas vía la API pública de quotes (que se crea después y no depende de matching).
+  const quotesRef: { current?: QuotesApi } = {};
   const matching = createMatchingModule({
     adapter: env.ADAPTER_MATCHING,
     now,
@@ -102,6 +104,7 @@ export function composeApp(env: Env, opts: { now?: () => Date } = {}) {
     classification: classification.api,
     weights: env.MATCH_WEIGHTS,
     isAdmin: admins.isAdmin,
+    campaigns: { read: async (id) => (await quotesRef.current?.getCampaignTargets(id)) ?? null },
   });
   const quotes = createQuotesModule({
     adapter: env.ADAPTER_QUOTES,
@@ -110,6 +113,7 @@ export function composeApp(env: Env, opts: { now?: () => Date } = {}) {
     profiles: profiles.api,
     supabase,
   });
+  quotesRef.current = quotes.api;
   const chat = createChatModule({
     adapter: env.ADAPTER_CHAT,
     now,

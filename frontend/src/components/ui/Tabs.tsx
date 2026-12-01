@@ -13,14 +13,14 @@ export function Tabs({
   current: string;
   label: string;
 }) {
+  // Solo la pestaña de prefijo más largo: `/panel` no se marca bajo `/panel/matches`.
+  const active = links
+    .filter((l) => current.startsWith(l.href))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
     <nav className="header-tabs" aria-label={label}>
       {links.map((l) => (
-        <a
-          key={l.href}
-          href={l.href}
-          aria-current={current.startsWith(l.href) ? 'page' : undefined}
-        >
+        <a key={l.href} href={l.href} aria-current={l.href === active ? 'page' : undefined}>
           {l.label}
         </a>
       ))}

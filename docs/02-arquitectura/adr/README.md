@@ -16,4 +16,6 @@ Formato: Contexto → Opciones → Decisión → Consecuencias. Estados: `propue
 | [004](ADR-004-monorepo-contratos.md) | npm workspaces + `contracts/` | aprobado |
 | [005](ADR-005-backend-hexagonal.md) | Hexágono por slice, DI manual, dependency-cruiser | aprobado |
 | [006](ADR-006-frontend.md) | Astro v7 SSR + islas React; Realtime de solo lectura | aprobado |
-| [007](ADR-007-demo-publica.md) | Demo accesible con túneles de Cloudflare y acceso demo | propuesto |
+| [007](ADR-007-demo-publica.md) | Demo accesible con túneles de Cloudflare y acceso demo | aprobado |
+| [008](ADR-008-usuarios-reales.md) | Usuarios reales: correo con Brevo, invitaciones y administradores | aprobado |
+| [009](ADR-009-empresas-campanas-visibilidad.md) | Empresas, campañas, visibilidad y registro completo | aprobado |

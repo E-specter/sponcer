@@ -2,6 +2,7 @@ import type { ProfileCard, VisibilityItem } from '@sponcer/contracts';
 import { decodeCursor, encodeCursor } from '../../../../shared/cursor';
 import { DomainError } from '../../../../shared/errors';
 import { adminEmailOf } from '../../../../shared/admin';
+import type { EventBus } from '../../../../shared/events/event-bus';
 import { err, ok } from '../../../../shared/result';
 import type { ProfilesApi } from '../../../profiles';
 import {
@@ -28,6 +29,7 @@ interface Deps {
   matches: MatchRepository;
   views: ProfileViewRepository;
   isAdmin: (email: string) => Promise<boolean>;
+  bus: EventBus;
   now: () => Date;
 }
 
@@ -152,12 +154,12 @@ export const makeRecordProfileView =
     });
     if (!applies) return ok({ recorded: false });
     const now = d.now();
-    return ok({
-      recorded: await d.views.recordOnce(
-        viewerProfileId,
-        viewedProfileId,
-        dayOf(now),
-        now.toISOString(),
-      ),
-    });
+    const recorded = await d.views.recordOnce(
+      viewerProfileId,
+      viewedProfileId,
+      dayOf(now),
+      now.toISOString(),
+    );
+    if (recorded) d.bus.publish({ type: 'ProfileViewed', viewerProfileId, viewedProfileId });
+    return ok({ recorded });
   };

@@ -14,7 +14,7 @@ const { ingested, handle } = Astro.props;
   <h2 id="ingerido">Desde Instagram</h2>
   <p class="row"><span class="tag tag-accion">Instagram · ingerido</span><span class="tag">Solo lectura</span></p>
   <p class="muted small">
-    Información pública leída de Instagram el {formatDate(ingested.fetchedAt)}. No puede editarse.
+    Información pública leída de Instagram el {formatDate(ingested.fetchedAt)} · No puede editarse.
   </p>
   <p>{ingested.biography || 'Sin biografía.'}</p>
   <dl class="row">
