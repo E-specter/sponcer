@@ -103,6 +103,14 @@ export function createInMemorySnapshotRepository(): SnapshotRepository & {
     deleteByHandle: async (handle) => void history.delete(handle),
     prune: async (handle, keep) => void history.set(handle, newestFirst(handle).slice(0, keep)),
     count: (handle) => history.get(handle)?.length ?? 0,
+    countBySourceSince: async (source, since) =>
+      [...history.values()]
+        .flat()
+        .filter(
+          (s) =>
+            s.snapshot.source === source &&
+            new Date(s.snapshot.fetchedAt).getTime() >= since.getTime(),
+        ).length,
   };
 }
 

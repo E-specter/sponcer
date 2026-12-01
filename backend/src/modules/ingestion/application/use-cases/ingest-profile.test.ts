@@ -56,3 +56,26 @@ describe('FetchLiveBio (mock)', () => {
     expect(s.events).toHaveLength(0);
   });
 });
+
+describe('F9: force, purge y consumo', () => {
+  it('force ignora el snapshot reciente', async () => {
+    const s = setup();
+    await s.mod.api.ingestProfile(NEW_HANDLE);
+    const forced = await s.mod.api.ingestProfile(NEW_HANDLE, { force: true });
+    expect(forced.ok && forced.value.cached).toBe(false);
+    expect(s.events).toHaveLength(2);
+  });
+
+  it('purgeHandle borra los snapshots sin bloquear el handle', async () => {
+    const s = setup();
+    await s.mod.api.ingestProfile(NEW_HANDLE);
+    await s.mod.api.purgeHandle(NEW_HANDLE);
+    expect(await s.mod.api.getLatestSnapshot(NEW_HANDLE)).toBeNull();
+    expect((await s.mod.api.ingestProfile(NEW_HANDLE)).ok).toBe(true);
+  });
+
+  it('getApifyUsage en mock: sin ingestas apify ni crédito', async () => {
+    const u = await setup().mod.api.getApifyUsage();
+    expect(u).toEqual({ ingestionsThisMonth: 0, usageUsd: null, limitUsd: null });
+  });
+});
