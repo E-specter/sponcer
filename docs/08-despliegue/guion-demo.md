@@ -15,8 +15,10 @@ Recorrido para la presentación del 2-dic. Cada paso dice qué cuenta usar, qué
 3. En la raíz del repo:
    ```bash
    npm run db:start
-   npm run db:reset        # recarga los datos de demo: fechas de visitas e intereses relativas a hoy
    npm run demo:accounts   # contraseña de las cuentas demo
+   ```
+   **No correr `npm run db:reset` el día de la demo:** borra la ficha real de @interbank (F8), que no está en el seed. La base cargada el 1-dic ya deja los contadores de 7 y 30 días con datos el 2-dic. Solo si la base se rompe: `npm run db:reset` (se pierde @interbank).
+   ```bash
    DEMO_FRONTEND_PORT=4322 npm run demo:tunnel
    ```
 4. El script imprime `ok login demo` y **"Comparte esta URL"**. Abrir esa URL en dos ventanas (una normal y una privada) y entrar en cada una con una cuenta distinta antes de empezar.
@@ -29,7 +31,7 @@ Recorrido para la presentación del 2-dic. Cada paso dice qué cuenta usar, qué
 | 1 | — | Portada | "Sponcer conecta empresas con influencers de Instagram usando sus datos públicos y un matching explicable." |
 | 2 | Usuario nuevo (opcional) | `/registro`: tipo Empresa, RUC con validación en vivo, consentimiento | "La empresa puede ser persona natural o jurídica; validamos el RUC con el dígito verificador de SUNAT y guardamos el consentimiento (Ley 29733)." |
 | 3 | `demo@` (Empresa Andina) | Selector de marcas: @andina.snacks.demo y @rumbo.viajes.demo | "Una empresa administra varias marcas; cada una tiene sus propios matches, cotizaciones y campañas." |
-| 4 | `demo@` | **Descubrir**: tarjetas ordenadas por compatibilidad, motivo del match, filtros por nicho y ciudad | "El orden sale de la clasificación por nicho con embeddings y de la similitud con la marca, no de un listado manual." |
+| 4 | `demo@` y `demo-influencer@` | **Descubrir**: tarjetas ordenadas por compatibilidad, motivo del match, filtros; como influencer, la ficha real de @interbank (datos públicos de Instagram) | "El orden sale de la clasificación por nicho con embeddings y de la similitud con la marca, no de un listado manual." |
 | 5 | `demo@` | **Campañas → Verano 2027**: avance, cotizaciones en 5 estados, una propuesta abierta | "Las campañas agrupan cotizaciones; aquí se ve el estado de cada una y el monto comprometido." |
 | 6 | `demo@` | En la campaña: **Sugeridos** y **Cotizar a varios** (elegir 2, uno con servicio y otro como propuesta abierta) | "Sponcer sugiere influencers según los objetivos de la campaña y permite cotizar a varios a la vez, sin necesidad de match." |
 | 7 | `demo@` | **Métricas de campañas**: presupuesto vs. comprometido, tasa de aceptación, alcance estimado | "La empresa mide cada campaña: cuánto comprometió, cuántos aceptaron y a cuántos seguidores llega." |
@@ -48,7 +50,7 @@ Si sobra tiempo: `/admin` con `admin@sponcer.test` (enlace mágico desde Mailpit
 | El túnel no responde o cambia la URL | Seguir en `http://localhost:4322` desde la PC que presenta. |
 | El acceso demo da error | `npm run demo:accounts` y reintentar; si persiste, usar el modo simulado: `PUBLIC_API_MODE=mock PUBLIC_AUTH_MODE=mock npm run dev -w frontend`. |
 | Supabase no levanta | Modo simulado (arriba): todas las pantallas funcionan con los mismos datos de demo. |
-| Los contadores de visibilidad salen en 0 | Faltó `npm run db:reset` hoy: las fechas son relativas al momento del reset. |
+| Los contadores de visibilidad salen en 0 | Las fechas son relativas al último `db:reset`; si pasaron días, `npm run db:reset` (se pierde @interbank). |
 | Poca memoria o la PC se pone lenta | Cerrar otros proyectos; no correr pruebas durante la demo. |
 
 ## Preguntas probables
