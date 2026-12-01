@@ -457,27 +457,24 @@ describe.skipIf(!hasSupabase)('Auditoría final · complementos (Supabase local)
       expect(ofKind(mine, 'interest_received')).toHaveLength(0);
     });
 
-    it.fails(
-      'FIN-M1 ráfaga de intereses simultáneos: un solo aviso (sin duplicados por carrera)',
-      async () => {
-        const w = await world2();
-        await Promise.all(
-          Array.from({ length: BURST }, () =>
-            post(w.creatorOwner, api.interact.path, {
-              actorProfileId: w.creator.id,
-              targetProfileId: w.brand.id,
-              kind: 'interest',
-            }),
-          ),
-        );
-        await until(
-          () => notifs(w.brandOwner),
-          (l) => ofKind(l, 'interest_received').length > 0,
-        );
-        await sleep(SETTLE_MS);
-        expect(ofKind(await notifs(w.brandOwner), 'interest_received')).toHaveLength(1);
-      },
-    );
+    it('FIN-M1 ráfaga de intereses simultáneos: un solo aviso (sin duplicados por carrera)', async () => {
+      const w = await world2();
+      await Promise.all(
+        Array.from({ length: BURST }, () =>
+          post(w.creatorOwner, api.interact.path, {
+            actorProfileId: w.creator.id,
+            targetProfileId: w.brand.id,
+            kind: 'interest',
+          }),
+        ),
+      );
+      await until(
+        () => notifs(w.brandOwner),
+        (l) => ofKind(l, 'interest_received').length > 0,
+      );
+      await sleep(SETTLE_MS);
+      expect(ofKind(await notifs(w.brandOwner), 'interest_received')).toHaveLength(1);
+    });
 
     it('la visita avisa una vez por día; no avisa de visitas propias, del mismo tipo ni de un tercero', async () => {
       const w = await world2();
@@ -551,28 +548,25 @@ describe.skipIf(!hasSupabase)('Auditoría final · complementos (Supabase local)
 
   // ---------------------------------------------------------------------------------------------------------
   describe('privacidad de los avisos tras una exclusión (ARCO)', () => {
-    it.fails(
-      'FIN-M2 al retirarse el actor, sus avisos ya entregados no conservan su @handle ni su nombre',
-      async () => {
-        const brandOwner = await newActor();
-        const creatorOwner = await newActor();
-        const brand = await world.newProfile('brand', brandOwner.user.id);
-        const creator = await world.newProfile('creator', creatorOwner.user.id);
-        await post(creatorOwner, `/api/v1/profiles/${brand.id}/views`, {
-          viewerProfileId: creator.id,
-        });
-        await until(
-          async () => (await get(brandOwner, api.notifications.path)).body.items as unknown[],
-          (l) => l.length > 0,
-        );
-        await post(creatorOwner, `/api/v1/profiles/${creator.handle}/removal-requests`, {
-          email: creatorOwner.user.email,
-        });
-        await sleep(SETTLE_MS);
-        const after = JSON.stringify((await get(brandOwner, api.notifications.path)).body);
-        expect(after).not.toContain(creator.handle);
-      },
-    );
+    it('FIN-M2 al retirarse el actor, sus avisos ya entregados no conservan su @handle ni su nombre', async () => {
+      const brandOwner = await newActor();
+      const creatorOwner = await newActor();
+      const brand = await world.newProfile('brand', brandOwner.user.id);
+      const creator = await world.newProfile('creator', creatorOwner.user.id);
+      await post(creatorOwner, `/api/v1/profiles/${brand.id}/views`, {
+        viewerProfileId: creator.id,
+      });
+      await until(
+        async () => (await get(brandOwner, api.notifications.path)).body.items as unknown[],
+        (l) => l.length > 0,
+      );
+      await post(creatorOwner, `/api/v1/profiles/${creator.handle}/removal-requests`, {
+        email: creatorOwner.user.email,
+      });
+      await sleep(SETTLE_MS);
+      const after = JSON.stringify((await get(brandOwner, api.notifications.path)).body);
+      expect(after).not.toContain(creator.handle);
+    });
   });
 
   // ---------------------------------------------------------------------------------------------------------
