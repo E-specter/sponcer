@@ -21,7 +21,7 @@ const SOFI = idOf('sofi.moda.demo'); // del influencer demo: 3 intereses sin mat
 const ANDINA = idOf('andina.snacks.demo'); // de la empresa demo
 const KALLPA = idOf('kallpa.sport.demo'); // otra empresa, misma clase que ANDINA
 const NO_OWNER = idOf('mateo.deportes.demo');
-const SEED_INTERESTS = 3;
+const SEED_INTERESTS = 4;
 
 async function setup(isAdmin = false) {
   const bus = createEventBus();
@@ -40,7 +40,7 @@ async function setup(isAdmin = false) {
     classification: classification.api,
     weights: loadEnv({}).MATCH_WEIGHTS,
     isAdmin: async () => isAdmin,
-    now: () => new Date('2026-11-25T12:00:00Z'),
+    now: () => new Date('2026-12-01T12:00:00Z'),
   });
   const auth = createAuthModule({ adapter: 'mock', bus, profiles: profiles.api });
   return createApp({
@@ -59,7 +59,7 @@ describe('visibilidad HTTP', () => {
       .set(INFLUENCER);
     expect(summary.status).toBe(OK);
     expect(VisibilitySummary.parse(summary.body)).toMatchObject({
-      interests7d: 0,
+      interests7d: 2,
       interests30d: SEED_INTERESTS,
     });
     const list = await request(app)

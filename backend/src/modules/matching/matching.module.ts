@@ -6,6 +6,8 @@ import type { EventBus } from '../../shared/events/event-bus';
 import type { ClassificationApi } from '../classification';
 import type { ProfilesApi } from '../profiles';
 import type { MatchingApi } from './application/ports/in/matching-api';
+import type { CampaignTargetsReader } from './application/ports/out/campaign-targets-reader';
+import { makeCampaignSuggestions } from './application/use-cases/campaign-suggestions';
 import { makeGetFeed } from './application/use-cases/get-feed';
 import { makeInteract } from './application/use-cases/interact';
 import { makeListMatches } from './application/use-cases/list-matches';
@@ -46,6 +48,8 @@ export function createMatchingModule(deps: {
   supabase?: SupabaseClient;
   /** Correo -> es admin (las visitas de administradores no se registran). Por defecto, nadie. */
   isAdmin?: (email: string) => Promise<boolean>;
+  /** Datos de campaña del slice quotes. Por defecto, ninguna campaña existe (NOT_FOUND). */
+  campaigns?: CampaignTargetsReader;
   now?: () => Date;
   newId?: () => string;
 }): MatchingModule {
@@ -72,16 +76,23 @@ export function createMatchingModule(deps: {
     views: db ? createSupabaseProfileViewRepository(db) : createInMemoryProfileViewRepository(),
     isAdmin: deps.isAdmin ?? (async () => false),
     now,
+    bus: deps.bus,
   };
+  const getFeed = makeGetFeed({
+    profiles: deps.profiles,
+    search,
+    interactions,
+    scoring: weightedScore(deps.weights),
+  });
 
   return {
     api: makeMatchingQueries({ matches, profiles: deps.profiles }),
     router: createMatchingRouter({
-      getFeed: makeGetFeed({
+      getFeed,
+      campaignSuggestions: makeCampaignSuggestions({
         profiles: deps.profiles,
-        search,
-        interactions,
-        scoring: weightedScore(deps.weights),
+        campaigns: deps.campaigns ?? { read: async () => null },
+        getFeed,
       }),
       interact: makeInteract({
         profiles: deps.profiles,

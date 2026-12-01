@@ -12,6 +12,7 @@ import {
   makeListCampaigns,
   makeUpdateCampaign,
 } from './application/use-cases/campaign-use-cases';
+import { isOpenQuote } from './domain/campaign';
 import { makeCreateQuote } from './application/use-cases/create-quote';
 import { makeListQuotes } from './application/use-cases/list-quotes';
 import { makeTransitionQuote } from './application/use-cases/transition-quote';
@@ -49,7 +50,20 @@ export function createQuotesModule(deps: {
   const limiter = createWindowLimiter({ limit: QUOTES_PER_BRAND_PER_HOUR, windowMs: HOUR_MS, now });
   const d = { quotes, campaigns, profiles: deps.profiles, bus: deps.bus, now, limiter };
   return {
-    api: { getQuote: (id) => quotes.findById(id) },
+    api: {
+      getQuote: (id) => quotes.findById(id),
+      getCampaignTargets: async (id) => {
+        const c = await campaigns.findById(id);
+        if (!c) return null;
+        const open = (await quotes.listByCampaign(id)).filter(isOpenQuote);
+        return {
+          brandProfileId: c.brandProfileId,
+          targetNiches: c.targetNiches,
+          targetCities: c.targetCities,
+          quotedCreatorIds: open.map((q) => q.creatorProfileId),
+        };
+      },
+    },
     router: createQuotesRouter({
       listQuotes: makeListQuotes(d),
       createQuote: makeCreateQuote(d),

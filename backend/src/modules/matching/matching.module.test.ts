@@ -134,7 +134,7 @@ describe('interacciones y matches', () => {
 
   it('interés sin reciprocidad no crea match; descartar saca al perfil del feed', async () => {
     const { app, created } = await setup();
-    const target = idOf('pata.feliz.demo');
+    const target = idOf('casa.nativa.demo');
     const send = (kind: 'interest' | 'dismiss', t: string) =>
       request(app)
         .post('/api/v1/interactions')

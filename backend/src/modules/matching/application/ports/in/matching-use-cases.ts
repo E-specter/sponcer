@@ -13,6 +13,12 @@ export type GetFeed = (
   query: FeedQuery,
 ) => Promise<Result<{ items: FeedItem[]; nextCursor: string | null }, DomainError>>;
 
+export type CampaignSuggestions = (
+  userId: string,
+  campaignId: string,
+  query: { profileId: string; limit: number },
+) => Promise<Result<FeedItem[], DomainError>>;
+
 /** `ExpressInterest` y `Dismiss` comparten caso de uso: se distinguen por `kind`. */
 export type Interact = (
   userId: string,

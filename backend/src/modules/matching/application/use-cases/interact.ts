@@ -44,7 +44,14 @@ export const makeInteract =
     if (req.kind === 'dismiss') return ok(NO_MATCH);
 
     const reciprocal = await d.interactions.find(target.id, actor.id);
-    if (reciprocal?.kind !== 'interest') return ok(NO_MATCH);
+    if (reciprocal?.kind !== 'interest') {
+      d.bus.publish({
+        type: 'InterestExpressed',
+        actorProfileId: actor.id,
+        targetProfileId: target.id,
+      });
+      return ok(NO_MATCH);
+    }
 
     const creator = actor.role === 'creator' ? actor : target;
     const brand = actor.role === 'brand' ? actor : target;
