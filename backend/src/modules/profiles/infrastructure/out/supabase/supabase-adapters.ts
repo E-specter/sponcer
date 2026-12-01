@@ -48,7 +48,10 @@ export function createSupabaseProfileRepository(
       return unwrap(await table().select('*').returns<ProfileRow[]>()).map(profileFromRow);
     },
     async deleteMany(ids) {
-      if (ids.length) unwrap(await table().delete().in('id', ids));
+      if (!ids.length) return;
+      unwrap(await table().delete().in('id', ids));
+      // Misma operación: las notificaciones que apuntaban a lo borrado (perfiles, matches, cotizaciones) se van con ello.
+      unwrap(await supabase.rpc('purge_orphan_notifications'));
     },
     // Nunca pisa una ficha `removed` (lost update): el update es condicional y, si no actualizó nada, solo inserta
     // cuando la fila no existe. Devuelve false si la ficha ya estaba retirada y se pedía otra cosa.

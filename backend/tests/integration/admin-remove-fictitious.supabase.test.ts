@@ -131,9 +131,9 @@ describe.skipIf(!url || !key)('adminRemoveFictitious (Supabase local, aislado)',
     expect(rows.map((r) => r.data)).toEqual(checks.map(() => []));
   });
 
-  it('colgando: la notificación del match borrado sigue existiendo (enlace muerto, no rompe la campana)', async () => {
+  it('la notificación del match/perfil borrado se purga en la misma operación', async () => {
     const note = await db.from('notifications').select('id, payload').eq('id', notificationId);
-    expect(note.data).toHaveLength(1);
+    expect(note.data).toEqual([]);
     const match = await db.from('matches').select('id').eq('id', matchId);
     expect(match.data).toEqual([]);
   });
