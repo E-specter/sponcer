@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Notification } from '@sponcer/contracts';
-import { unwrap } from '../../../../../shared/supabase/unwrap';
+import { PG_UNIQUE_VIOLATION, unwrap } from '../../../../../shared/supabase/unwrap';
 import type {
   NotificationRepository,
   StoredNotification,
@@ -41,7 +41,12 @@ export function createSupabaseNotificationRepository(
   const table = () => supabase.from('notifications');
   return {
     async add(n) {
-      unwrap(await table().insert(toRow(n)));
+      const res = await table().insert(toRow(n));
+      if (res.error?.code === PG_UNIQUE_VIOLATION) return; // carrera de interest_received: ya existe
+      unwrap(res);
+    },
+    async deleteByActorProfile(profileId) {
+      unwrap(await table().delete().eq('payload->>profileId', profileId));
     },
     async exists(userId, kind, payload) {
       const res = await table()

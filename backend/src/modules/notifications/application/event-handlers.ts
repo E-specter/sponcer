@@ -79,6 +79,8 @@ export function subscribeNotificationObservers(d: ObserverDeps): void {
     if (payload) await notifyProfile(e.viewedProfileId, 'profile_viewed', payload);
   });
 
+  d.bus.subscribe('ProfileRemoved', (e) => d.repo.deleteByActorProfile(e.profileId));
+
   d.bus.subscribe('QuoteStatusChanged', async (e) => {
     if (e.to === 'draft') return; // un borrador aún no concierne a la contraparte
     const quote = await d.quotes.getQuote(e.quoteId);
