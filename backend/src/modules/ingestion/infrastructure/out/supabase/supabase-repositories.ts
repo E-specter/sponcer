@@ -54,6 +54,15 @@ export function createSupabaseSnapshotRepository(db: SupabaseClient): SnapshotRe
       const { error } = await db.from('ig_snapshots').delete().eq('ig_handle', handle);
       if (error) fail('deleteByHandle', error.message);
     },
+    async countBySourceSince(source, since) {
+      const { count, error } = await db
+        .from('ig_snapshots')
+        .select('id', { count: 'exact', head: true })
+        .eq('source', source)
+        .gte('fetched_at', since.toISOString());
+      if (error) return fail('countBySourceSince', error.message);
+      return count ?? 0;
+    },
   };
 }
 

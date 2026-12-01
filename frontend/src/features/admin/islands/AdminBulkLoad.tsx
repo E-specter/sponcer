@@ -1,0 +1,158 @@
+import { useRef, useState } from 'react';
+import { AdminAddProfileRequest, type ProfileRole } from '@sponcer/contracts';
+import { ApiError } from '../../../lib/api/bff';
+import { Field } from '../../../components/ui/Field';
+import { Tag } from '../../../components/ui/Tag';
+import { addProfile } from '../api/admin';
+
+interface Entry {
+  raw: string;
+  handle: string;
+  role: ProfileRole;
+}
+type Outcome = { state: 'ok' } | { state: 'rejected'; reason: string };
+
+const ROLE_WORD: Record<string, ProfileRole> = {
+  marca: 'brand',
+  brand: 'brand',
+  influencer: 'creator',
+  creator: 'creator',
+};
+
+/** Una línea por cuenta: "@handle" o "@handle, marca|influencer". */
+export function parseLines(text: string, fallback: ProfileRole): Entry[] {
+  return text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((raw) => {
+      const [handle = '', word = ''] = raw.split(/[,;\s]+/);
+      return { raw, handle, role: ROLE_WORD[word.toLowerCase()] ?? fallback };
+    });
+}
+
+/** Motivo legible a partir del error del backend (código + mensaje). */
+export function reasonOf(e: unknown): string {
+  if (!(e instanceof ApiError)) return 'Error inesperado de red';
+  const msg = e.message.toLowerCase();
+  if (e.code === 'CONFLICT' || msg.includes('ya existe')) return 'Ya existe';
+  if (msg.includes('privad')) return 'Cuenta privada';
+  if (msg.includes('profesional') || msg.includes('business')) return 'No es cuenta profesional';
+  if (msg.includes('exclu') || msg.includes('bloquead')) return 'Excluida (pedido ARCO)';
+  if (e.code === 'NOT_FOUND' || msg.includes('no existe') || msg.includes('no encontr'))
+    return 'No existe en Instagram';
+  if (e.code === 'RATE_LIMITED') return 'Límite de ingestas alcanzado, reintenta luego';
+  return e.message;
+}
+
+export default function AdminBulkLoad() {
+  const [text, setText] = useState('');
+  const [role, setRole] = useState<ProfileRole>('creator');
+  const [results, setResults] = useState<{ entry: Entry; outcome: Outcome }[]>([]);
+  const [total, setTotal] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  const stop = useRef(false);
+
+  async function run() {
+    const entries = parseLines(text, role);
+    if (entries.length === 0) return;
+    stop.current = false;
+    setStopped(false);
+    setResults([]);
+    setTotal(entries.length);
+    setRunning(true);
+    // Secuencial a propósito: cada alta es una ingesta de Apify con costo y límite de ritmo.
+    for (const entry of entries) {
+      if (stop.current) break;
+      const parsed = AdminAddProfileRequest.safeParse({ handle: entry.handle, role: entry.role });
+      let outcome: Outcome;
+      if (!parsed.success) outcome = { state: 'rejected', reason: 'Handle no válido' };
+      else {
+        try {
+          await addProfile(parsed.data);
+          outcome = { state: 'ok' };
+        } catch (e) {
+          outcome = { state: 'rejected', reason: reasonOf(e) };
+        }
+      }
+      setResults((prev) => [...prev, { entry, outcome }]);
+    }
+    setStopped(stop.current);
+    setRunning(false);
+  }
+
+  const done = results.length;
+  const loaded = results.filter((r) => r.outcome.state === 'ok').length;
+
+  return (
+    <section className="card stack" aria-labelledby="bulk-title">
+      <h2 id="bulk-title">Carga masiva</h2>
+      <Field
+        id="bulk-text"
+        label="Lista de cuentas"
+        hint='Una por línea: "@cuenta" o "@cuenta, marca" / "@cuenta, influencer".'
+      >
+        <textarea
+          id="bulk-text"
+          rows={6}
+          value={text}
+          disabled={running}
+          placeholder={'@cuenta.uno\n@cuenta.dos, marca'}
+          onChange={(e) => setText(e.target.value)}
+        />
+      </Field>
+      <Field id="bulk-role" label="Rol por defecto">
+        <select
+          id="bulk-role"
+          value={role}
+          disabled={running}
+          onChange={(e) => setRole(e.target.value === 'brand' ? 'brand' : 'creator')}
+        >
+          <option value="creator">Influencer</option>
+          <option value="brand">Marca</option>
+        </select>
+      </Field>
+      <div className="row">
+        <button type="button" className="btn" disabled={running || !text.trim()} onClick={run}>
+          {running ? 'Cargando…' : 'Cargar cuentas'}
+        </button>
+        {running && (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => {
+              stop.current = true;
+            }}
+          >
+            Detener
+          </button>
+        )}
+      </div>
+      {total > 0 && (
+        <div aria-live="polite" className="stack">
+          <progress max={total} value={done} aria-label="Progreso de la carga" />
+          <p className="small">
+            {done} de {total} procesadas · {loaded} cargadas
+            {stopped && ' · Detenido antes de terminar'}
+          </p>
+          <ul role="list" className="stack">
+            {results.map(({ entry, outcome }) => (
+              <li key={entry.raw} className="row">
+                <span>@{entry.handle.replace(/^@/, '')}</span>
+                {outcome.state === 'ok' ? (
+                  <Tag tone="exito">Cargado</Tag>
+                ) : (
+                  <>
+                    <Tag tone="error">Rechazado</Tag>
+                    <span className="small muted">{outcome.reason}</span>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}

@@ -18,6 +18,7 @@ export interface BlocklistHarness {
 const T0 = Date.parse('2026-01-01T10:00:00.000Z');
 const DAY_MS = 86_400_000;
 const TWO = 2;
+const FUTURE_START = '2099-01-01T00:00:00.000Z';
 const BASE = fixtureProfiles.find((f) => f.snapshot.posts.length > 0)!.snapshot;
 
 const snapshot = (handle: string, dayOffset: number): IgProfileSnapshot => ({
@@ -75,6 +76,23 @@ export function describeSnapshotRepositoryContract(
     it('deleteByHandle de un handle sin snapshots no falla', async () => {
       const { repo, newHandle } = await factory();
       await expect(repo.deleteByHandle(newHandle())).resolves.toBeUndefined();
+    });
+
+    // F9: consumo de Apify del mes. Se mide por diferencia (la BD real puede tener otros snapshots).
+    it('countBySourceSince cuenta solo la fuente pedida y desde la fecha dada', async () => {
+      const { repo, newHandle } = await factory();
+      const since = new Date(FUTURE_START);
+      const [real, fake] = [newHandle(), newHandle()];
+      const at = (handle: string, source: IgProfileSnapshot['source'], fetchedAt: string) =>
+        repo.save({ ...snapshot(handle, 0), source, fetchedAt });
+      const before = await repo.countBySourceSince('apify', since);
+      await at(real, 'apify', '2099-01-02T00:00:00.000Z');
+      await at(real, 'apify', '2099-01-03T00:00:00.000Z');
+      await at(real, 'apify', '2098-12-31T00:00:00.000Z'); // anterior a `since`
+      await at(fake, 'mock', '2099-01-02T00:00:00.000Z'); // otra fuente
+      expect(await repo.countBySourceSince('apify', since)).toBe(before + TWO);
+      await repo.deleteByHandle(real);
+      await repo.deleteByHandle(fake);
     });
 
     it('no mezcla handles (ACL por handle)', async () => {

@@ -1,13 +1,14 @@
 import { DomainError } from '../../../../../shared/errors';
 import { randomUUID } from 'node:crypto';
 import { MAX_CLASSIFIED_NICHES, tierFor, type Niche, type Service } from '@sponcer/contracts';
-import { fixtureProfiles } from '@sponcer/contracts/fixtures';
+import { fixtureProfiles, fixtureUsers } from '@sponcer/contracts/fixtures';
 import type { Profile } from '../../../domain/profile';
+import type { AccountDirectory } from '../../../application/ports/out/account-directory';
 import type { ClassificationReader } from '../../../application/ports/out/classification-reader';
 import { planServiceReplace } from '../../../domain/service-plan';
 import type { ProfileClaimer } from '../../../application/ports/out/profile-claimer';
 import type { ProfileReader } from '../../../application/ports/out/profile-reader';
-import type { ProfileWriter } from '../../../application/ports/out/profile-writer';
+import type { ProfileDeleter, ProfileWriter } from '../../../application/ports/out/profile-writer';
 import type {
   RemovalRequestRecord,
   RemovalRequestStore,
@@ -19,12 +20,13 @@ import type { SnapshotReader } from '../../../application/ports/out/snapshot-rea
 
 /** Adaptadores en memoria sembrados desde `contracts/fixtures`. */
 export interface ProfilesMockAdapters {
-  profiles: ProfileReader & ProfileWriter;
+  profiles: ProfileReader & ProfileWriter & ProfileDeleter;
   services: ServiceRepository;
   snapshots: SnapshotReader;
   classifications: ClassificationReader;
   removals: RemovalRequestStore & { all(): RemovalRequestRecord[] };
   claimer: ProfileClaimer;
+  accounts: AccountDirectory;
 }
 
 const average = (xs: number[]): number =>
@@ -57,11 +59,13 @@ export function createProfilesMockAdapters(): ProfilesMockAdapters {
   const removalLog: RemovalRequestRecord[] = [];
   const all = () => [...byId.values()];
 
-  const profiles: ProfileReader & ProfileWriter = {
+  const profiles: ProfileReader & ProfileWriter & ProfileDeleter = {
     findById: async (id) => byId.get(id) ?? null,
     findByHandle: async (handle) => all().find((p) => p.handle === handle) ?? null,
     listByOwner: async (userId) => all().filter((p) => p.ownerUserId === userId),
     listByRole: async (role) => all().filter((p) => p.role === role),
+    listAll: async () => all(),
+    deleteMany: async (ids) => void ids.forEach((id) => byId.delete(id)),
     // Como el unique(ig_handle) de la BD: otro perfil con el mismo handle es un conflicto.
     save: async (p) => {
       if (all().some((x) => x.handle === p.handle && x.id !== p.id)) {
@@ -185,5 +189,16 @@ export function createProfilesMockAdapters(): ProfilesMockAdapters {
     },
   };
 
-  return { profiles, services, snapshots, classifications, removals, claimer };
+  const accounts: AccountDirectory = {
+    findByEmail: async (email) => {
+      const u = fixtureUsers.find((x) => x.email.toLowerCase() === email.trim().toLowerCase());
+      return u
+        ? { userId: u.id, email: u.email, kind: u.accountKind, companyId: u.company?.id ?? null }
+        : null;
+    },
+    emailsOf: async (ids) =>
+      new Map(fixtureUsers.filter((u) => ids.includes(u.id)).map((u) => [u.id, u.email])),
+  };
+
+  return { profiles, services, snapshots, classifications, removals, claimer, accounts };
 }

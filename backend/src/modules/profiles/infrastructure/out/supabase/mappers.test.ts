@@ -11,6 +11,8 @@ describe('profile mappers', () => {
       owner_user_id: 'u',
       declared: null,
       media_kit_public: true,
+      company_id: 'c',
+      simulated_claim: true,
     };
     const p = profileFromRow(row);
     expect(p).toEqual({
@@ -21,6 +23,8 @@ describe('profile mappers', () => {
       ownerUserId: 'u',
       declared: null,
       mediaKitPublic: true,
+      companyId: 'c',
+      simulatedClaim: true,
     });
     expect(profileToRow(p, new Date(0))).toMatchObject(row);
   });

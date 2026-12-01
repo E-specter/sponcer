@@ -1,8 +1,12 @@
 import type {
+  AdminProfileRow,
+  AdminProfilesQuery,
+  ApifyUsage,
   Declared,
   MediaKit,
   ProfileDetail,
   ProfileRole,
+  ProfileSummary,
   RemovalRequestItem,
   RemovalStatus,
   ReviewRemovalRequest,
@@ -54,3 +58,21 @@ export type AdminAddProfile = (
   handle: string,
   role: ProfileRole,
 ) => R<ProfileDetail>;
+
+// ---- F9: gestión de activos (ADR-010). Siempre administradores; la autorización la aplica el borde HTTP. ----
+export type AdminListProfiles = (
+  q: AdminProfilesQuery,
+) => R<{ items: AdminProfileRow[]; nextCursor: string | null }>;
+export type AdminRefreshProfile = (adminEmail: string, profileId: string) => R<ProfileDetail>;
+export type AdminRemoveProfile = (
+  adminEmail: string,
+  profileId: string,
+  reason: string,
+) => R<{ removed: number }>;
+export type AdminRemoveFictitious = (adminEmail: string) => R<{ removed: number }>;
+export type AdminAssignProfile = (
+  adminEmail: string,
+  profileId: string,
+  ownerEmail: string,
+) => R<ProfileSummary>;
+export type AdminApifyUsage = () => R<ApifyUsage>;

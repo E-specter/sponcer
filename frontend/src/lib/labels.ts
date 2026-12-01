@@ -179,6 +179,29 @@ export const CAMPAIGN_STATUS_LABEL: Record<CampaignStatus, string> = {
   closed: 'Cerrada',
 };
 
+/** Etiqueta obligatoria de los perfiles asignados sin verificación del titular (ADR-010). */
+export const SIMULATED_LABEL = 'Simulación de demo · no verificado por el titular';
+
+const relativeFormat = new Intl.RelativeTimeFormat('es-PE', { numeric: 'auto' });
+const MS = 1000;
+const MINUTE = 60;
+const HOUR = MINUTE * MINUTE;
+const DAY = HOUR * 24;
+const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
+  ['year', DAY * 365],
+  ['month', DAY * 30],
+  ['week', DAY * 7],
+  ['day', DAY],
+  ['hour', HOUR],
+  ['minute', MINUTE],
+];
+/** "hace 3 días", "ayer"; con menos de un minuto de diferencia, "ahora". */
+export function formatRelative(iso: string, now = Date.now()): string {
+  const seconds = Math.round((new Date(iso).getTime() - now) / MS);
+  const unit = RELATIVE_UNITS.find(([, size]) => Math.abs(seconds) >= size);
+  return unit ? relativeFormat.format(Math.trunc(seconds / unit[1]), unit[0]) : 'ahora';
+}
+
 /** Nombre del perfil según su rol: "marca" (de una Empresa) o "influencer". */
 export const ROLE_LABEL = { brand: 'Marca', creator: 'Influencer' } as const;
 

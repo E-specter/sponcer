@@ -19,3 +19,4 @@ Formato: Contexto → Opciones → Decisión → Consecuencias. Estados: `propue
 | [007](ADR-007-demo-publica.md) | Demo accesible con túneles de Cloudflare y acceso demo | aprobado |
 | [008](ADR-008-usuarios-reales.md) | Usuarios reales: correo con Brevo, invitaciones y administradores | aprobado |
 | [009](ADR-009-empresas-campanas-visibilidad.md) | Empresas, campañas, visibilidad y registro completo | aprobado |
+| [010](ADR-010-datos-reales-demo.md) | Datos reales para la demo, asignación simulada y panel de activos | aprobado |

@@ -32,6 +32,9 @@ const onlyRequested = (
     : r;
 const notFound = (handle: string) =>
   err(new DomainError('NOT_FOUND', `Perfil @${handle} no encontrado`));
+/** El actor responde un único ítem `{ error: 'not_found' }` para un handle inexistente. */
+const isNotFound = (item: unknown): boolean =>
+  !item || (item as { error?: unknown }).error === 'not_found';
 
 /** Adaptador real. Cada llamada cuesta crédito: la caché de 24 h la aplica el caso de uso, no aquí. */
 export function createApifySource(deps: { token: string; now: () => Date }): InstagramSource {
@@ -44,9 +47,9 @@ export function createApifySource(deps: { token: string; now: () => Date }): Ins
         .actor(ACTOR_ID)
         .call({ usernames: [handle] }, { waitSecs: RUN_WAIT_SECS });
       const { items } = await client.dataset(run.defaultDatasetId).listItems();
-      return items[0]
-        ? onlyRequested(mapApifyProfile(items[0], deps.now()), handle)
-        : notFound(handle);
+      return isNotFound(items[0])
+        ? notFound(handle)
+        : onlyRequested(mapApifyProfile(items[0], deps.now()), handle);
     } catch (e) {
       return upstream('Falló la ingesta en el proveedor', String(e));
     }
@@ -62,7 +65,9 @@ export function createApifySource(deps: { token: string; now: () => Date }): Ins
       if (!res.ok) return upstream(`El proveedor respondió ${res.status}`);
       const json: unknown = await res.json();
       const item = Array.isArray(json) ? json[0] : json;
-      return item ? onlyRequested(mapApifyProfile(item, deps.now()), handle) : notFound(handle);
+      return isNotFound(item)
+        ? notFound(handle)
+        : onlyRequested(mapApifyProfile(item, deps.now()), handle);
     } catch (e) {
       return upstream('Falló la lectura en vivo en el proveedor', String(e));
     }

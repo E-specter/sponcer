@@ -1,12 +1,18 @@
 ---
 import AdminShell from '../../layouts/AdminShell.astro';
 import AdminProfiles from '../../features/admin/islands/AdminProfiles';
+import AdminApifyUsage from '../../features/admin/islands/AdminApifyUsage';
+import AdminBulkLoad from '../../features/admin/islands/AdminBulkLoad';
+import AdminInventory from '../../features/admin/islands/AdminInventory';
 ---
 
 <AdminShell
   section="perfiles"
-  title="Agregar perfiles"
-  lead="Crea una ficha previa a partir de un @handle de una cuenta pública profesional."
+  title="Activos"
+  lead="Carga cuentas reales de Instagram, revisa el inventario y asigna perfiles a las cuentas demo."
 >
+  <AdminApifyUsage client:load />
+  <AdminBulkLoad client:load />
+  <AdminInventory client:load />
   <AdminProfiles client:load />
 </AdminShell>
