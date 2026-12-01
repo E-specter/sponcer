@@ -53,16 +53,30 @@ export function subscribeNotificationObservers(d: ObserverDeps): void {
   });
 
   // Un solo aviso por (actor, destino); el evento ya llega deduplicado por día en las visitas.
+  // Payload con handle y nombre del actor; si el actor no existe, se omite el aviso.
+  const actorPayload = async (actorId: string, targetId: string) => {
+    const [card] = await d.profiles.getCards([actorId]);
+    if (!card) return null;
+    return {
+      profileId: actorId,
+      targetProfileId: targetId,
+      handle: card.handle,
+      fullName: card.fullName,
+    };
+  };
+
   d.bus.subscribe('InterestExpressed', async (e) => {
-    const payload = { profileId: e.actorProfileId, targetProfileId: e.targetProfileId };
-    await notifyProfile(e.targetProfileId, 'interest_received', payload, payload);
+    const payload = await actorPayload(e.actorProfileId, e.targetProfileId);
+    if (!payload) return;
+    await notifyProfile(e.targetProfileId, 'interest_received', payload, {
+      profileId: e.actorProfileId,
+      targetProfileId: e.targetProfileId,
+    });
   });
 
   d.bus.subscribe('ProfileViewed', async (e) => {
-    await notifyProfile(e.viewedProfileId, 'profile_viewed', {
-      profileId: e.viewerProfileId,
-      targetProfileId: e.viewedProfileId,
-    });
+    const payload = await actorPayload(e.viewerProfileId, e.viewedProfileId);
+    if (payload) await notifyProfile(e.viewedProfileId, 'profile_viewed', payload);
   });
 
   d.bus.subscribe('QuoteStatusChanged', async (e) => {

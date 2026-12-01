@@ -116,6 +116,7 @@ describe('observers', () => {
 
 describe('avisos de visibilidad', () => {
   const [actor, target] = [match.brandProfileId, match.creatorProfileId];
+  const actorCard = fixtureProfiles.find((p) => p.id === actor)!;
   const kindsOf = async (repo: ReturnType<typeof setup>['repo'], kind: string) =>
     (await repo.listByUser(ownerOf(target), 0, LARGE_PAGE)).items.filter((n) => n.kind === kind);
 
@@ -132,7 +133,12 @@ describe('avisos de visibilidad', () => {
     await flush();
     const got = await kindsOf(repo, 'interest_received');
     expect(got).toHaveLength(1);
-    expect(got[0]!.payload).toEqual({ profileId: actor, targetProfileId: target });
+    expect(got[0]!.payload).toEqual({
+      profileId: actor,
+      targetProfileId: target,
+      handle: actorCard.snapshot.handle,
+      fullName: actorCard.snapshot.fullName,
+    });
   });
 
   it('ProfileViewed avisa al dueño del perfil visitado', async () => {
@@ -141,7 +147,12 @@ describe('avisos de visibilidad', () => {
     await flush();
     const got = await kindsOf(repo, 'profile_viewed');
     expect(got).toHaveLength(1);
-    expect(got[0]!.payload).toEqual({ profileId: actor, targetProfileId: target });
+    expect(got[0]!.payload).toEqual({
+      profileId: actor,
+      targetProfileId: target,
+      handle: actorCard.snapshot.handle,
+      fullName: actorCard.snapshot.fullName,
+    });
   });
 });
 
