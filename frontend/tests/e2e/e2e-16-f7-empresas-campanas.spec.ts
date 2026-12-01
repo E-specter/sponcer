@@ -439,7 +439,10 @@ test('E2E-16: visibilidad: visita de la marca, interés sin match, devolver inte
   // El creador ve las dos listas y los contadores.
   await visit(creatorPage, '/visibilidad');
   await expect(creatorPage.getByRole('heading', { level: 1, name: 'Visibilidad' })).toBeVisible();
-  const interested = creatorPage.getByRole('listitem').filter({ hasText: `@${brand.handle}` });
+  const interested = creatorPage
+    .locator('.vis-list')
+    .getByRole('listitem')
+    .filter({ hasText: `@${brand.handle}` });
   await expect(interested).toHaveCount(1);
   await creatorPage.getByRole('tab', { name: /Visitas/ }).click();
   await expect(creatorPage.getByText(`@${brand.handle}`).first()).toBeVisible();
