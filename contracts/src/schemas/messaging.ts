@@ -8,6 +8,10 @@ export const NotificationKind = z.enum([
   'match_created',
   'quote_status_changed',
   'message_received',
+  /** Un perfil del tipo opuesto marcó interés sin que haya match (payload: profileId del actor, targetProfileId). */
+  'interest_received',
+  /** Un perfil del tipo opuesto visitó tu ficha (una por visitante y día; payload: profileId del visitante, targetProfileId). */
+  'profile_viewed',
 ]);
 
 export const Notification = z.object({

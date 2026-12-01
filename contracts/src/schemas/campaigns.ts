@@ -2,6 +2,8 @@ import { z } from 'zod';
 import { City, Niche } from './catalogs';
 import { Id, IsoDate, PageQuery, PricePen } from './common';
 import {
+  DEFAULT_SUGGESTIONS,
+  MAX_SUGGESTIONS,
   MAX_BRAND_TARGET_NICHES,
   MAX_CAMPAIGN_CITIES,
   MAX_CAMPAIGN_NAME,
@@ -94,3 +96,41 @@ export const CampaignsQuery = PageQuery.extend({
 export type CampaignsQuery = z.infer<typeof CampaignsQuery>;
 
 export const CampaignQuery = z.object({ profileId: Id });
+
+// ---- Complementos para la presentación final ----
+
+/** Sugeridos para una campaña: creadores compatibles con sus nichos y ciudades objetivo (matching existente). */
+export const CampaignSuggestionsQuery = z.object({
+  profileId: Id,
+  limit: z.coerce.number().int().min(1).max(MAX_SUGGESTIONS).default(DEFAULT_SUGGESTIONS),
+});
+export type CampaignSuggestionsQuery = z.infer<typeof CampaignSuggestionsQuery>;
+
+/** Métricas de una campaña para el panel de la Empresa. */
+export const CampaignMetrics = z.object({
+  campaign: CampaignRef,
+  budgetPen: PricePen.nullable(),
+  /** Suma de montos de cotizaciones aceptadas o completadas. */
+  committedPen: z.number().int().nonnegative(),
+  quotes: z.number().int().nonnegative(),
+  byStatus: z.record(z.string(), z.number().int().nonnegative()),
+  /** Aceptadas o completadas / (aceptadas + completadas + rechazadas); null si aún no hay decididas. */
+  acceptanceRate: z.number().min(0).max(1).nullable(),
+  /** Creadores distintos cotizados en la campaña. */
+  creatorsQuoted: z.number().int().nonnegative(),
+  /** Suma de seguidores de los creadores con cotización aceptada o completada. */
+  estimatedReach: z.number().int().nonnegative(),
+});
+export type CampaignMetrics = z.infer<typeof CampaignMetrics>;
+
+export const CampaignMetricsQuery = z.object({ profileId: Id });
+
+/** Totales de la marca y una fila por campaña (más recientes primero). */
+export const CampaignMetricsSummary = z.object({
+  totals: CampaignMetrics.omit({ campaign: true, budgetPen: true }).extend({
+    campaigns: z.number().int().nonnegative(),
+    budgetPen: z.number().int().nonnegative(),
+  }),
+  campaigns: z.array(CampaignMetrics),
+});
+export type CampaignMetricsSummary = z.infer<typeof CampaignMetricsSummary>;
