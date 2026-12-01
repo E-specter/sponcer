@@ -2,7 +2,9 @@
 import Public from '../../layouts/Public.astro';
 import { ApiError, call } from '../../lib/api';
 import { Chip } from '../../components/ui/Chip';
+import { Tag } from '../../components/ui/Tag';
 import {
+  SIMULATED_LABEL,
   CITY_LABEL,
   NICHE_LABEL,
   SERVICE_FORMAT_LABEL,
@@ -65,6 +67,7 @@ const description = card
           <div>
             <p class="eyebrow">Media kit · Influencer</p>
             <h1 id="kit-nombre">{name}</h1>
+            {card.simulatedClaim && <Tag tone="tinta">{SIMULATED_LABEL}</Tag>}
             <p class="muted">
               @{card.handle}
               {card.city ? ` · ${CITY_LABEL[card.city]}` : ''}
