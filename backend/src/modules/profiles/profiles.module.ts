@@ -15,6 +15,14 @@ import {
   makeAdminReviewRemoval,
 } from './application/use-cases/admin-removals';
 import { makeAdminAddProfile } from './application/use-cases/admin-add-profile';
+import {
+  makeAdminApifyUsage,
+  makeAdminAssignProfile,
+  makeAdminListProfiles,
+  makeAdminRefreshProfile,
+  makeAdminRemoveFictitious,
+  makeAdminRemoveProfile,
+} from './application/use-cases/admin-assets';
 import { makeClaimProfile } from './application/use-cases/claim-profile';
 import { makeGetProfile } from './application/use-cases/get-profile';
 import { makeGetMediaKit, makeSetMediaKitVisibility } from './application/use-cases/media-kit';
@@ -24,6 +32,7 @@ import { makeRequestRemoval } from './application/use-cases/request-removal';
 import { makeUpdateDeclared } from './application/use-cases/update-declared';
 import { createProfilesRouter } from './infrastructure/in/http/profiles.routes';
 import { createProfilesMockAdapters } from './infrastructure/out/mock/mock-adapters';
+import { createSupabaseAccountDirectory } from './infrastructure/out/supabase/supabase-account-directory';
 import {
   createSupabaseProfileClaimer,
   createSupabaseProfileRepository,
@@ -50,6 +59,14 @@ export function createProfilesModule(deps: {
   classifications?: ClassificationReader;
   /** Requerido con `adapter: 'real'` (cliente service_role). */
   supabase?: SupabaseClient;
+  /** F9: borra snapshots y fotos de un handle sin bloquearlo (retiro de ficticios). Sin él, no se limpian. */
+  purgeHandle?: (handle: string) => Promise<void>;
+  /** F9: consumo de Apify del mes (ingestion). Sin él, todo en cero/null. */
+  apifyUsage?: () => Promise<{
+    ingestionsThisMonth: number;
+    usageUsd: number | null;
+    limitUsd: number | null;
+  }>;
   /** ADMIN_EMAILS ∪ admin_users: pueden revisar exclusiones y dar altas manuales. */
   isAdmin?: (email: string) => Promise<boolean>;
   now?: () => Date;
@@ -67,6 +84,7 @@ export function createProfilesModule(deps: {
           services: createSupabaseServiceRepository(deps.supabase),
           removals: createSupabaseRemovalStore(deps.supabase),
           claimer: createSupabaseProfileClaimer(deps.supabase),
+          accounts: createSupabaseAccountDirectory(deps.supabase),
         }
       : mock;
   const assembler = createProfileAssembler({
@@ -75,6 +93,9 @@ export function createProfilesModule(deps: {
     services: a.services,
     now,
   });
+
+  const snapshots = deps.snapshots ?? a.snapshots;
+  const classifications = deps.classifications ?? a.classifications;
 
   return {
     api: {
@@ -93,6 +114,46 @@ export function createProfilesModule(deps: {
               bus: deps.bus,
             })(...args)
           : err(new DomainError('UPSTREAM_ERROR', 'La ingesta no está disponible')),
+      adminListProfiles: makeAdminListProfiles({
+        reader: a.profiles,
+        snapshots,
+        classifications,
+        accounts: a.accounts,
+      }),
+      adminRefreshProfile: async (...args) =>
+        deps.ingester
+          ? makeAdminRefreshProfile({
+              reader: a.profiles,
+              ingester: deps.ingester,
+              assembler,
+            })(...args)
+          : err(new DomainError('UPSTREAM_ERROR', 'La ingesta no está disponible')),
+      adminRemoveProfile: makeAdminRemoveProfile({
+        reader: a.profiles,
+        writer: a.profiles,
+        requests: a.removals,
+        bus: deps.bus,
+        now,
+      }),
+      adminRemoveFictitious: makeAdminRemoveFictitious({
+        reader: a.profiles,
+        writer: a.profiles,
+        snapshots,
+        purgeHandle: deps.purgeHandle ?? (async () => undefined),
+      }),
+      adminAssignProfile: makeAdminAssignProfile({
+        reader: a.profiles,
+        writer: a.profiles,
+        accounts: a.accounts,
+        assembler,
+        bus: deps.bus,
+      }),
+      adminApifyUsage: makeAdminApifyUsage({
+        usage:
+          deps.apifyUsage ??
+          (async () => ({ ingestionsThisMonth: 0, usageUsd: null, limitUsd: null })),
+        now,
+      }),
       adminListRemovals: makeAdminListRemovals({
         requests: a.removals,
         reader: a.profiles,

@@ -2,15 +2,22 @@ import { Router } from 'express';
 import { api, IgHandle } from '@sponcer/contracts';
 import { adminEmailOf } from '../../../../../shared/admin';
 import { DomainError } from '../../../../../shared/errors';
-import { err } from '../../../../../shared/result';
+import { err, type Result } from '../../../../../shared/result';
 import { registerEndpoint } from '../../../../../shared/http/register-endpoint';
+import type { AuthUser } from '../../../../../shared/http/types';
 import type {
   GetMediaKit,
   GetProfile,
   SetMediaKitVisibility,
   ManageServices,
   AdminAddProfile,
+  AdminApifyUsage,
+  AdminAssignProfile,
+  AdminListProfiles,
   AdminListRemovals,
+  AdminRefreshProfile,
+  AdminRemoveFictitious,
+  AdminRemoveProfile,
   AdminReviewRemoval,
   RequestProfileRemoval,
   UpdateDeclaredData,
@@ -26,6 +33,12 @@ export interface ProfilesUseCases {
   adminListRemovals: AdminListRemovals;
   adminReviewRemoval: AdminReviewRemoval;
   adminAddProfile: AdminAddProfile;
+  adminListProfiles: AdminListProfiles;
+  adminRefreshProfile: AdminRefreshProfile;
+  adminRemoveProfile: AdminRemoveProfile;
+  adminRemoveFictitious: AdminRemoveFictitious;
+  adminAssignProfile: AdminAssignProfile;
+  adminApifyUsage: AdminApifyUsage;
   /** ADMIN_EMAILS ∪ admin_users. */
   isAdmin: (email: string) => Promise<boolean>;
 }
@@ -71,6 +84,26 @@ export function createProfilesRouter(uc: ProfilesUseCases): Router {
     (await uc.isAdmin(adminEmailOf(user)))
       ? uc.adminAddProfile(user.email, body.handle, body.role)
       : forbidden(),
+  );
+  const adminOnly = async <T>(user: AuthUser, run: () => Promise<Result<T, DomainError>>) =>
+    (await uc.isAdmin(adminEmailOf(user))) ? run() : forbidden();
+  registerEndpoint(router, api.adminListProfiles, ({ query, user }) =>
+    adminOnly(user, () => uc.adminListProfiles(query)),
+  );
+  registerEndpoint(router, api.adminRefreshProfile, ({ params, user }) =>
+    adminOnly(user, () => uc.adminRefreshProfile(user.email, params.profileId)),
+  );
+  registerEndpoint(router, api.adminRemoveProfile, ({ params, body, user }) =>
+    adminOnly(user, () => uc.adminRemoveProfile(user.email, params.profileId, body.reason)),
+  );
+  registerEndpoint(router, api.adminRemoveFictitious, ({ user }) =>
+    adminOnly(user, () => uc.adminRemoveFictitious(user.email)),
+  );
+  registerEndpoint(router, api.adminAssignProfile, ({ params, body, user }) =>
+    adminOnly(user, () => uc.adminAssignProfile(user.email, params.profileId, body.email)),
+  );
+  registerEndpoint(router, api.adminApifyUsage, ({ user }) =>
+    adminOnly(user, () => uc.adminApifyUsage()),
   );
   return router;
 }

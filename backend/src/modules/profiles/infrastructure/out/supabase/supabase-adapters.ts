@@ -3,7 +3,7 @@ import type { ProfileRole, Service } from '@sponcer/contracts';
 import { unwrap } from '../../../../../shared/supabase/unwrap';
 import type { ClaimOutcome, ProfileClaimer } from '../../../application/ports/out/profile-claimer';
 import type { ProfileReader } from '../../../application/ports/out/profile-reader';
-import type { ProfileWriter } from '../../../application/ports/out/profile-writer';
+import type { ProfileDeleter, ProfileWriter } from '../../../application/ports/out/profile-writer';
 import type {
   RemovalRequestStore,
   RemovalStatus,
@@ -21,7 +21,7 @@ import {
 export function createSupabaseProfileRepository(
   supabase: SupabaseClient,
   now: () => Date = () => new Date(),
-): ProfileReader & ProfileWriter {
+): ProfileReader & ProfileWriter & ProfileDeleter {
   const table = () => supabase.from('profiles');
   return {
     async findById(id) {
@@ -43,6 +43,12 @@ export function createSupabaseProfileRepository(
       return unwrap(await table().select('*').eq('role', role).returns<ProfileRow[]>()).map(
         profileFromRow,
       );
+    },
+    async listAll() {
+      return unwrap(await table().select('*').returns<ProfileRow[]>()).map(profileFromRow);
+    },
+    async deleteMany(ids) {
+      if (ids.length) unwrap(await table().delete().in('id', ids));
     },
     // Nunca pisa una ficha `removed` (lost update): el update es condicional y, si no actualizó nada, solo inserta
     // cuando la fila no existe. Devuelve false si la ficha ya estaba retirada y se pedía otra cosa.

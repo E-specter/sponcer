@@ -20,6 +20,10 @@ export interface Profile {
   declared: Declared | null;
   /** Media kit público publicado por el dueño (solo creator); ausente = false. */
   mediaKitPublic?: boolean;
+  /** Empresa dueña (solo marcas); ausente = no se toca al guardar. */
+  companyId?: string | null;
+  /** Asignado por un admin a una cuenta demo sin verificación del titular (ADR-010); ausente = false. */
+  simulatedClaim?: boolean;
 }
 
 export const isRemoved = (p: Profile): boolean => p.status === 'removed';
