@@ -81,16 +81,16 @@ export const onRequest = defineMiddleware(async (context, next) => {
         },
       );
     }
-    // Registro pendiente (ADR-009): toda ruta protegida lleva al onboarding, salvo /admin (ya verificado admin).
+    // Registro pendiente (ADR-009): toda ruta protegida lleva al onboarding, salvo para administradores,
+    // que no son Empresa ni Influencer y necesitan ver fichas desde el panel de activos (ADR-010).
     if (
       session.user &&
-      pathname !== '/admin' &&
-      !pathname.startsWith('/admin/') &&
       isProtected(pathname) &&
       pathname !== ONBOARDING_PATH &&
-      (await getMe(context.locals)).account.accountKind === null
+      !pathname.startsWith('/admin')
     ) {
-      return context.redirect(ONBOARDING_PATH);
+      const me = await getMe(context.locals);
+      if (me.account.accountKind === null && !me.isAdmin) return context.redirect(ONBOARDING_PATH);
     }
     const response = await next();
     if (
