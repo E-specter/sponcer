@@ -7,6 +7,7 @@ import {
   CAMPAIGN_STATUS_LABEL,
   CITY_LABEL,
   NICHE_LABEL,
+  formatDay,
   formatPen,
 } from '../../lib/labels';
 import { Chip } from '../../components/ui/Chip';
@@ -54,8 +55,8 @@ const quotes = found
             <Tag tone={STATUS_TONE[found.campaign.status]}>{CAMPAIGN_STATUS_LABEL[found.campaign.status]}</Tag>
             <Tag>{CAMPAIGN_KIND_LABEL[found.campaign.kind]}</Tag>
             <span class="small muted">
-              {found.campaign.startsOn}
-              {found.campaign.endsOn ? ` → ${found.campaign.endsOn}` : ''}
+              {formatDay(found.campaign.startsOn)}
+              {found.campaign.endsOn ? ` → ${formatDay(found.campaign.endsOn)}` : ''}
               {found.campaign.budgetPen !== null ? ` · Presupuesto ${formatPen(found.campaign.budgetPen)}` : ''}
             </span>
           </p>

@@ -8,6 +8,7 @@ import {
   CAMPAIGN_KIND_LABEL,
   CAMPAIGN_STATUS_LABEL,
   QUOTE_STATUS_LABEL,
+  formatDay,
   formatPen,
 } from '../../../lib/labels';
 import { useActiveProfile } from '../../../lib/state/use-active-profile';
@@ -148,8 +149,8 @@ export default function CampaignsPanel({ profiles }: Props) {
               <Tag tone={STATUS_TONE[c.status]}>{CAMPAIGN_STATUS_LABEL[c.status]}</Tag>
               <Tag>{CAMPAIGN_KIND_LABEL[c.kind]}</Tag>
               <span className="small muted">
-                {c.startsOn}
-                {c.endsOn ? ` → ${c.endsOn}` : ''}
+                {formatDay(c.startsOn)}
+                {c.endsOn ? ` → ${formatDay(c.endsOn)}` : ''}
               </span>
             </p>
             <CampaignStatsLine campaign={c} />

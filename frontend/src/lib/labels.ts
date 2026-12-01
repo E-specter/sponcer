@@ -154,6 +154,9 @@ const dateFormat = new Intl.DateTimeFormat('es-PE', {
 
 export const formatCount = (n: number): string => numberFormat.format(n);
 export const formatPen = (n: number): string => moneyFormat.format(n);
+const dayFormat = new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium', timeZone: 'UTC' });
+/** Fecha calendario (YYYY-MM-DD) sin hora ni desfase de zona. */
+export const formatDay = (ymd: string): string => dayFormat.format(new Date(`${ymd}T00:00:00Z`));
 export const formatDate = (iso: string): string => dateFormat.format(new Date(iso));
 export const formatPercent = (n: number): string => `${n.toFixed(1)} %`;
 
