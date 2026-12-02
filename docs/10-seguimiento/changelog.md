@@ -10,6 +10,19 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones c
 
 ## [Sin publicar]
 
+## [1.7.0] - 2026-12-02
+
+### Añadido
+
+- Revisión manual en el panel: las cuentas públicas no profesionales de la carga masiva quedan pendientes con su snapshot y el admin las aprueba con un rol o las rechaza (ADR-011).
+- Motivos exactos de rechazo en la carga masiva: privada, excluida por ARCO, no profesional, no existe, ya existe.
+- Correo real con Gmail para registro y acceso, configurable por variables de entorno.
+- Marca centralizada en `contracts/src/brand.ts`, con `npm run brand:apply` y `npm run demo:rename-domain` para cambiar de nombre sin recargar la base.
+
+### Corregido
+
+- El backend de la demo se colgaba tras ~23 cargas porque su salida iba a un pipe que nadie leía.
+- Una exclusión ARCO bloquea la aprobación de una cuenta en revisión; una aprobación fallida se puede reintentar.
 ## [1.6.0] - 2026-12-01
 
 ### Añadido
