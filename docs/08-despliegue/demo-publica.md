@@ -45,9 +45,11 @@ Si el puerto 4321 ya lo usa otro proyecto, elige otro: `DEMO_FRONTEND_PORT=4322 
 
 ```powershell
 npm run db:stop   # NUNCA con --no-backup ni db:reset: borran los datos
-Get-Content db/.env | Where-Object { $_ -match ^s*[A-Z_]+= } | ForEach-Object { $k,$v = $_ -split =,2; Set-Item "env:$k" $v }
-$env:SUPABASE_AUTH_EMAIL_SMTP_ENABLED=true; npm run db:start
+Get-Content db/.env | Where-Object { $_ -match '^\s*[A-Z_]+=' } | ForEach-Object { $k,$v = $_ -split '=',2; Set-Item "env:$k" $v }
+$env:SUPABASE_AUTH_EMAIL_SMTP_ENABLED='true'; npm run db:start
 ```
+
+Reiniciar el stack corta la demo en vivo 1 a 2 minutos: hazlo antes de presentar. Después relanza `demo:tunnel` (la URL cambia).
 
 Sin esas variables (o sin el interruptor) todo sigue igual: Mailpit, y `supabase start` funciona en un clon limpio. Por qué así: en `db/supabase/config.jsonc` el bloque `auth.email.smtp` queda con `enabled: false` y `host/user/pass/admin_email` leídos de `env(SMTP_*)`; el CLI no deja vacío un `env(VAR)` sin definir (lo pasaría literal a Auth, por eso hay que definir `SMTP_HOST` al encender), pero sí permite sobrescribir una clave existente con `SUPABASE_<RUTA_EN_MAYÚSCULAS>` (aquí `SUPABASE_AUTH_EMAIL_SMTP_ENABLED`; verificado en CLI 2.x leyendo las variables `GOTRUE_SMTP_*` del contenedor de Auth). `auth.rate_limit.email_sent` está en 30/h (solo aplica con SMTP real; con Mailpit el CLI no limita). Los correos pueden caer en spam la primera vez: pide marcar "no es spam".
 
