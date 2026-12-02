@@ -2,7 +2,8 @@ import { z } from 'zod';
 import { Id, IgHandle, IsoDate, PageQuery } from './common';
 import { MAX_REASON_LENGTH, MAX_SEARCH_QUERY, MIN_NAME } from './limits';
 import { Niche, ProfileRole } from './catalogs';
-import { ProfileSummary } from './profiles';
+import { ProfileDetail, ProfileSummary } from './profiles';
+import { IgProfileSnapshot } from './instagram';
 
 /** Estado de un pedido de exclusión (Ley 29733, derechos ARCO). */
 export const RemovalStatus = z.enum(['pending', 'applied', 'rejected']);
@@ -113,3 +114,50 @@ export const ApifyUsage = z.object({
   checkedAt: IsoDate,
 });
 export type ApifyUsage = z.infer<typeof ApifyUsage>;
+
+// ---- F10: revisión manual de cuentas no profesionales (ADR-011) ----
+
+export const ReviewStatus = z.enum(['pending', 'approved', 'rejected']);
+export type ReviewStatus = z.infer<typeof ReviewStatus>;
+
+/**
+ * Resultado de la carga de un @handle por un admin: la ficha creada o, si la cuenta es pública
+ * pero no profesional, enviada a revisión manual en lugar de descartarse.
+ */
+export const AdminAddProfileResult = z.discriminatedUnion('status', [
+  z.object({ status: z.literal('created'), profile: ProfileDetail }),
+  z.object({ status: z.literal('in_review'), reviewId: Id, handle: IgHandle }),
+]);
+export type AdminAddProfileResult = z.infer<typeof AdminAddProfileResult>;
+
+export const AdminReviewsQuery = PageQuery.extend({ status: ReviewStatus.default('pending') });
+export type AdminReviewsQuery = z.infer<typeof AdminReviewsQuery>;
+
+/** Cuenta en revisión: datos públicos guardados al ingerirla, para decidir sin volver a llamar a Apify. */
+export const ReviewItem = z.object({
+  id: Id,
+  handle: IgHandle,
+  /** Rol pedido en la carga; el admin puede cambiarlo al aprobar. */
+  role: ProfileRole,
+  reason: z.enum(['not_professional']),
+  status: ReviewStatus,
+  snapshot: IgProfileSnapshot,
+  requestedBy: z.email(),
+  decidedBy: z.email().nullable(),
+  createdAt: IsoDate,
+  decidedAt: IsoDate.nullable(),
+});
+export type ReviewItem = z.infer<typeof ReviewItem>;
+
+export const ReviewDecisionRequest = z.discriminatedUnion('decision', [
+  z.object({ decision: z.literal('approve'), role: ProfileRole }),
+  z.object({ decision: z.literal('reject') }),
+]);
+export type ReviewDecisionRequest = z.infer<typeof ReviewDecisionRequest>;
+
+/** `profile` solo al aprobar: la ficha previa creada a partir del snapshot guardado. */
+export const ReviewDecisionResult = z.object({
+  review: ReviewItem,
+  profile: ProfileSummary.nullable(),
+});
+export type ReviewDecisionResult = z.infer<typeof ReviewDecisionResult>;
