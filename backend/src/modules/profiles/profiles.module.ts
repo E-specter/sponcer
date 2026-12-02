@@ -144,6 +144,7 @@ export function createProfilesModule(deps: {
               reader: a.profiles,
               ingester: deps.ingester,
               assembler,
+              bus: deps.bus,
             })(...args)
           : err(new DomainError('UPSTREAM_ERROR', 'La ingesta no está disponible')),
       adminRemoveProfile: makeAdminRemoveProfile({

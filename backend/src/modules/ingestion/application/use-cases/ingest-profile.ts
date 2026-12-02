@@ -22,7 +22,11 @@ export const makeIngestProfile =
     const handle = normalizeHandle(rawHandle);
     if (!handle.ok) return handle;
     if (await d.blocklist.isBlocked(handle.value)) {
-      return err(new DomainError('FORBIDDEN', 'Perfil excluido a pedido del titular'));
+      return err(
+        new DomainError('FORBIDDEN', 'Perfil excluido a pedido del titular', {
+          reason: 'blocked',
+        }),
+      );
     }
     const stored = await d.snapshots.latestByHandle(handle.value);
     const cached =
@@ -35,7 +39,11 @@ export const makeIngestProfile =
       return ok({ snapshotId: '', snapshot: fetched.value, cached: false, needsReview: true });
     }
     if (fetched.value.isPrivate || !fetched.value.isBusiness) {
-      return err(new DomainError('FORBIDDEN', 'Solo se ingieren cuentas públicas y profesionales'));
+      return err(
+        new DomainError('FORBIDDEN', 'Solo se ingieren cuentas públicas y profesionales', {
+          reason: fetched.value.isPrivate ? 'private' : 'not_professional',
+        }),
+      );
     }
     if (cached) return ok({ snapshotId: cached.id, snapshot: cached.snapshot, cached: true });
     // La foto del origen caduca: se copia a Storage y el snapshot guarda la URL propia (o null si falla).

@@ -15,7 +15,12 @@ function setup() {
   const events: DomainEvent[] = [];
   bus.subscribe('ProfileIngested', (e) => void events.push(e));
   const mod = createIngestionModule({ adapter: 'mock', bus, now: () => clock });
-  return { mod, events, advance: (h: number) => (clock = new Date(clock.getTime() + h * HOUR_MS)) };
+  return {
+    mod,
+    bus,
+    events,
+    advance: (h: number) => (clock = new Date(clock.getTime() + h * HOUR_MS)),
+  };
 }
 
 describe('IngestProfile', () => {
@@ -40,6 +45,14 @@ describe('IngestProfile', () => {
     expect(s.events).toHaveLength(2);
   });
 
+  it('handle excluido por ARCO: FORBIDDEN con reason blocked', async () => {
+    const s = setup();
+    s.bus.publish({ type: 'ProfileRemoved', profileId: 'p1', igHandle: NEW_HANDLE });
+    await new Promise((r) => setTimeout(r, 0));
+    const r = await s.mod.api.ingestProfile(NEW_HANDLE);
+    expect(!r.ok && r.error.details).toEqual({ reason: 'blocked' });
+  });
+
   it('handle inválido: VALIDATION_ERROR', async () => {
     const r = await setup().mod.api.ingestProfile('Nombre Inválido');
     expect(!r.ok && r.error.code).toBe('VALIDATION_ERROR');
@@ -53,6 +66,7 @@ describe('ADR-011: revisión de no profesionales', () => {
     const s = setup();
     const plain = await s.mod.api.ingestProfile(PERSONAL.handle, { force: true });
     expect(!plain.ok && plain.error.code).toBe('FORBIDDEN');
+    expect(!plain.ok && plain.error.details).toEqual({ reason: 'not_professional' });
     const r = await s.mod.api.ingestProfile(PERSONAL.handle, {
       force: true,
       reviewNonProfessional: true,
