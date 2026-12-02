@@ -3,7 +3,8 @@ import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
 
 const CLOUDFLARED = 'cloudflared@0.7.3';
 // Configurable para convivir con otro proyecto que ya use 4321 en la misma PC.
-const FRONTEND_PORT = Number(process.env.DEMO_FRONTEND_PORT ?? 4321);
+const DEFAULT_FRONTEND_PORT = 4321;
+const FRONTEND_PORT = Number(process.env.DEMO_FRONTEND_PORT ?? DEFAULT_FRONTEND_PORT);
 const SUPABASE_PORT = 55521;
 const BACKEND_HEALTH = 'http://127.0.0.1:3000/api/v1/health';
 const TUNNEL_TIMEOUT_MS = 60_000;
@@ -75,10 +76,17 @@ const openTunnel = (port: number): Promise<string> =>
     child.on('exit', () => !closing && die(`cloudflared (:${port}) terminó antes de dar URL`));
   });
 
-const status = async (url: string): Promise<number> =>
-  fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
-    .then((r) => r.status)
-    .catch(() => 0);
+const status = async (url: string): Promise<number> => {
+  try {
+    const r = await fetch(url, {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+    return r.status;
+  } catch {
+    return 0;
+  }
+};
 
 // Reintenta hasta `want` o agotar el plazo (el DNS del túnel tarda unos segundos).
 const waitFor = async (url: string, want: number, timeoutMs: number): Promise<number> => {
