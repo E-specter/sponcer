@@ -285,21 +285,21 @@
         "user": "env(SMTP_USER)",
         "pass": "env(SMTP_PASS)",
         "admin_email": "env(SMTP_SENDER)",
-        "sender_name": "Sponcer",
+        "sender_name": "Boostup",
       },
 
       // Plantillas en español. El enlace apunta a /auth/callback?token_hash=...&type=... (el frontend lo canjea con verifyOtp).
       "template": {
         "invite": {
-          "subject": "Te invitaron a Sponcer",
+          "subject": "Te invitaron a Boostup",
           "content_path": "./supabase/templates/invite.html",
         },
         "magic_link": {
-          "subject": "Tu enlace de acceso a Sponcer",
+          "subject": "Tu enlace de acceso a Boostup",
           "content_path": "./supabase/templates/magic_link.html",
         },
         "confirmation": {
-          "subject": "Confirma tu correo en Sponcer",
+          "subject": "Confirma tu correo en Boostup",
           "content_path": "./supabase/templates/confirmation.html",
         },
       },

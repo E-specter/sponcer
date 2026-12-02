@@ -118,7 +118,7 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones c
 
 ### Añadido
 
-- Tarjetas del feed con foto y bio, con la procedencia del dato ("Bio compartida · Instagram" / "Declarado en Sponcer"); foto también en el panel lateral y en la ficha.
+- Tarjetas del feed con foto y bio, con la procedencia del dato ("Bio compartida · Instagram" / "Declarado en Boostup"); foto también en el panel lateral y en la ficha.
 - Fotos ficticias generadas para los 30 perfiles de demostración.
 - Ingesta real: copia de la foto de perfil en Supabase Storage (`profile-images`), borrada al retirar la ficha.
 - Verificación visual con Playwright obligatoria al cierre de cada implementación con UI (`npm run e2e:visual -w frontend`), con detección de desborde horizontal e imágenes rotas.

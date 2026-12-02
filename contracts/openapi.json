@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "Sponcer core API",
+    "title": "Boostup core API",
     "version": "0.1.0"
   },
   "components": {
@@ -910,7 +910,7 @@
                     },
                     "code": {
                       "type": "string",
-                      "pattern": "sponcer-[A-HJKMNP-Z2-9]{6}"
+                      "pattern": "boostup-[A-HJKMNP-Z2-9]{6}"
                     },
                     "expiresAt": {
                       "type": "string",

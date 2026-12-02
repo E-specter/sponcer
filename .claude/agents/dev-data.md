@@ -1,6 +1,6 @@
 ---
 name: dev-data
-description: Implementa los slices de datos de Sponcer: ingestion (Apify + mock + snapshots + verificación en vivo de bio), classification (pipeline, reglas, embeddings con transformers.js) y matching (scoring Strategy, filtros Specification, pgvector). Úsalo para tareas asignadas por el leader en esos slices.
+description: Implementa los slices de datos de Boostup: ingestion (Apify + mock + snapshots + verificación en vivo de bio), classification (pipeline, reglas, embeddings con transformers.js) y matching (scoring Strategy, filtros Specification, pgvector). Úsalo para tareas asignadas por el leader en esos slices.
 model: sonnet
 effort: medium
 tools: Read, Write, Edit, Glob, Grep, Bash, PowerShell

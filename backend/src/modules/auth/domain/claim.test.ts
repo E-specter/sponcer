@@ -19,7 +19,7 @@ describe('código de reclamo', () => {
     const hash = hashCode(code);
     expect(bioContainsCode(`Hola 👋 ${code} contacto@x.pe`, hash, hashCode)).toBe(true);
     expect(bioContainsCode('Hola sin código', hash, hashCode)).toBe(false);
-    expect(bioContainsCode('sponcer-ZZZZZZ', hash, hashCode)).toBe(false);
+    expect(bioContainsCode('boostup-ZZZZZZ', hash, hashCode)).toBe(false);
   });
 
   it('expira en la fecha de vigencia', () => {

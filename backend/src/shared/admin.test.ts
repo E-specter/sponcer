@@ -5,9 +5,9 @@ import { adminEmailOf, isAdminEmail } from './admin';
 describe('ADMIN_EMAILS', () => {
   it('se normaliza (comas, espacios, mayúsculas) y vacío por defecto', () => {
     expect(loadEnv({}).ADMIN_EMAILS).toEqual([]);
-    const env = loadEnv({ ADMIN_EMAILS: ' Ana@Sponcer.pe, ,b@x.pe ' });
-    expect(env.ADMIN_EMAILS).toEqual(['ana@sponcer.pe', 'b@x.pe']);
-    expect(isAdminEmail(env.ADMIN_EMAILS, 'ANA@sponcer.pe')).toBe(true);
+    const env = loadEnv({ ADMIN_EMAILS: ' Ana@Boostup.pe, ,b@x.pe ' });
+    expect(env.ADMIN_EMAILS).toEqual(['ana@boostup.pe', 'b@x.pe']);
+    expect(isAdminEmail(env.ADMIN_EMAILS, 'ANA@boostup.pe')).toBe(true);
     expect(isAdminEmail(env.ADMIN_EMAILS, 'otra@x.pe')).toBe(false);
   });
 

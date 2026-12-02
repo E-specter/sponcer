@@ -6,7 +6,7 @@ ultima_actualizacion: 2026-11-27
 
 # Auditoría F7: Empresas, campañas, cotización múltiple sin match y Visibilidad (ADR-009)
 
-Rama `feat/f7-empresas-campanas` (`git diff origin/develop...HEAD`, HEAD `ff5b278`). Sin commits ni `npm install`. Stack: Supabase local (5552x, Mailpit 55524), backend real en :3100 (`ADMIN_EMAILS=admin@sponcer.test,e2e-admin@e2e.sponcer.local`, `ADAPTER_INGESTION=mock`, resto `real`, `APP_URL=http://localhost:4421`) y frontend compilado en `frontend/dist-audit` (otra `outDir`, borrada al terminar) servido en :4421 con `PUBLIC_API_MODE=http`, `PUBLIC_AUTH_MODE=supabase` y `PUBLIC_DEMO_LOGIN=true`. No toqué `frontend/dist` ni el proceso de :4321.
+Rama `feat/f7-empresas-campanas` (`git diff origin/develop...HEAD`, HEAD `ff5b278`). Sin commits ni `npm install`. Stack: Supabase local (5552x, Mailpit 55524), backend real en :3100 (`ADMIN_EMAILS=admin@boostup.test,e2e-admin@e2e.boostup.local`, `ADAPTER_INGESTION=mock`, resto `real`, `APP_URL=http://localhost:4421`) y frontend compilado en `frontend/dist-audit` (otra `outDir`, borrada al terminar) servido en :4421 con `PUBLIC_API_MODE=http`, `PUBLIC_AUTH_MODE=supabase` y `PUBLIC_DEMO_LOGIN=true`. No toqué `frontend/dist` ni el proceso de :4321.
 
 ## Resultado: **OBSERVACIONES** (1 hallazgo alto, 4 medios, 6 bajos)
 
@@ -40,10 +40,10 @@ Test: `it.fails('F7-M2 …')`.
 Test: `e2e-16` › `test.fail('F7-M3 …')` (3 navegadores).
 
 **F7-M4 (corregido en la suite). Un test de F7 borraba la empresa de la cuenta demo.**
-`backend/tests/contract/real/accounts-campaigns.supabase.test.ts` usaba el RUC `20100070970`, que es el de `demo@sponcer.local` en el seed, y limpiaba con `delete from companies where document_number = RUC`. Cada corrida de `real-db` dejaba a `demo@` con cuenta `company` sin fila en `companies` y `marcas.company_id = null` (`on delete set null`): `GET /me` responde 500 y la app queda inservible para esa cuenta (así encontré el estado de la BD). Ahora el RUC se genera aleatorio por corrida. **Restauré a mano la fila de `companies` de `demo@` y el `company_id` de sus dos marcas** (datos del fixture). Ver F7-B3 para el endurecimiento del backend.
+`backend/tests/contract/real/accounts-campaigns.supabase.test.ts` usaba el RUC `20100070970`, que es el de `demo@boostup.local` en el seed, y limpiaba con `delete from companies where document_number = RUC`. Cada corrida de `real-db` dejaba a `demo@` con cuenta `company` sin fila en `companies` y `marcas.company_id = null` (`on delete set null`): `GET /me` responde 500 y la app queda inservible para esa cuenta (así encontré el estado de la BD). Ahora el RUC se genera aleatorio por corrida. **Restauré a mano la fila de `companies` de `demo@` y el `company_id` de sus dos marcas** (datos del fixture). Ver F7-B3 para el endurecimiento del backend.
 
 **F7-A2 (media). Un administrador sin registro no puede abrir `/admin`.**
-`frontend/src/middleware.ts:80-96`: tras comprobar que es admin, la regla de "registro pendiente" lo manda a `/registro` (y para llegar a `/admin` hay que declararse Empresa o Influencer). `admin@sponcer.test` o cualquier correo de `ADMIN_EMAILS` que entre por primera vez ve el onboarding. Rompió los E2E de F6; en la suite se registra al admin por API como paso de preparación y el defecto queda documentado.
+`frontend/src/middleware.ts:80-96`: tras comprobar que es admin, la regla de "registro pendiente" lo manda a `/registro` (y para llegar a `/admin` hay que declararse Empresa o Influencer). `admin@boostup.test` o cualquier correo de `ADMIN_EMAILS` que entre por primera vez ve el onboarding. Rompió los E2E de F6; en la suite se registra al admin por API como paso de preparación y el defecto queda documentado.
 Test: `e2e-16` › `test.fail('F7-A2 …')`. Arreglo: eximir `/admin` (o a los admin) del redirect.
 
 **F7-U1. La campaña rápida se crea antes de validar la cotización y deja campañas activas huérfanas.**
@@ -92,7 +92,7 @@ Los `it.fails` y `test.fail` pasan hoy porque el defecto existe; al corregirlos 
 
 ```
 backend:  PORT=3100 CORS_ORIGIN=http://localhost:4421 APP_URL=http://localhost:4421 \
-          ADMIN_EMAILS=admin@sponcer.test,e2e-admin@e2e.sponcer.local npx tsx --env-file=.env src/main.ts
+          ADMIN_EMAILS=admin@boostup.test,e2e-admin@e2e.boostup.local npx tsx --env-file=.env src/main.ts
 frontend: PUBLIC_API_URL=http://localhost:3100 PUBLIC_API_MODE=http PUBLIC_AUTH_MODE=supabase PUBLIC_DEMO_LOGIN=true \
           npx astro build --outDir dist-audit ; HOST=127.0.0.1 PORT=4421 DEMO_PASSWORD='E2E-demo-Passw0rd!' node dist-audit/server/entry.mjs
           E2E_DEMO_PASSWORD='E2E-demo-Passw0rd!' npx playwright test
@@ -102,8 +102,8 @@ Resultados finales: backend `unit` 63 archivos / 776 tests pasan (2 saltados); `
 
 ## Estado al terminar
 
-- BD limpia de datos de prueba (0 perfiles `zz.`/`e2e.`, 0 usuarios `audit.test`/`e2e.sponcer.local`, BD temporal `mig_audit` borrada). `companies` conserva las 3 del seed (`demo@`, `usuario2@`, `usuario4@`).
-- Las cuentas `demo@`, `demo-influencer@` y `usuario4@sponcer.local` quedan con el `DEMO_PASSWORD` de `backend/.env` (los E2E de acceso demo ya no las dejan con una contraseña aleatoria). `usuario1-3@` no tienen contraseña hasta correr `npm run demo:accounts`.
+- BD limpia de datos de prueba (0 perfiles `zz.`/`e2e.`, 0 usuarios `audit.test`/`e2e.boostup.local`, BD temporal `mig_audit` borrada). `companies` conserva las 3 del seed (`demo@`, `usuario2@`, `usuario4@`).
+- Las cuentas `demo@`, `demo-influencer@` y `usuario4@boostup.local` quedan con el `DEMO_PASSWORD` de `backend/.env` (los E2E de acceso demo ya no las dejan con una contraseña aleatoria). `usuario1-3@` no tienen contraseña hasta correr `npm run demo:accounts`.
 - Detuve los procesos que arranqué (:3100, :4421) y borré `frontend/dist-audit`. No toqué `frontend/dist` ni el proceso de :4321.
 - Las reglas del hook de estilo (`no-magic-numbers`, bucles) que aparecieron al escribir los tests no forman parte del `eslint` del repo y no se aplicaron a los tests.
 
@@ -117,7 +117,7 @@ Veredicto: **APROBADO**. Probado sobre el árbol de trabajo (HEAD `8885289`) con
 | F7-M1 `/registration` sin límite | **Resuelto** | 5/hora por usuario: el test de 60 intentos recibe 429 (ya no es `it.fails`) |
 | F7-M2 reapertura por edición concurrente | **Resuelto** | `update … where status = esperado`, CONFLICT si cambió; 12 pares concurrentes dejan siempre `closed` |
 | F7-M3 selector sin influencers ya marcados | **Resuelto** | E2E de punta a punta en modo http (3 navegadores): un influencer con "Me interesa" y otro descartado aparecen en el selector de la campaña y se les cotiza a ambos (`Cotizaciones creadas (2)`) |
-| F7-A2 admin sin registro | **Resuelto** | un `admin@sponcer.test` sin cuenta abre `/admin/exclusiones` con 200 |
+| F7-A2 admin sin registro | **Resuelto** | un `admin@boostup.test` sin cuenta abre `/admin/exclusiones` con 200 |
 | F7-U1 campaña rápida huérfana | **Resuelto** | mensaje vacío → error sin crear campaña (o se reutiliza la creada); tras corregir queda una sola "Rápida E2E" |
 | F7-B1 `description: null` | **Resuelto** | `PATCH description:null` vacía la descripción |
 | F7-B3 `/me` con empresa faltante | **Resuelto** | `/me` responde 200 con `company: null` |

@@ -102,8 +102,8 @@ describe.skipIf(!hasSupabase)('Auditoría final · complementos (Supabase local)
     app = composed.app;
     await composed.backfill;
     [company, influencer] = await Promise.all([
-      demoLogin('demo@sponcer.local'),
-      demoLogin('demo-influencer@sponcer.local'),
+      demoLogin('demo@boostup.local'),
+      demoLogin('demo-influencer@boostup.local'),
     ]);
   }, SETUP_TIMEOUT_MS);
 

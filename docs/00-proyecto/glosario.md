@@ -8,7 +8,7 @@ ultima_actualizacion: 2026-11-25
 
 | Término | Definición |
 |---|---|
-| Perfil | Ficha de una cuenta de Instagram dentro de Sponcer, con rol `creador` o `marca` |
+| Perfil | Ficha de una cuenta de Instagram dentro de Boostup, con rol `creador` o `marca` |
 | Ficha previa | Perfil generado desde datos públicos, todavía sin dueño (RF-01) |
 | Reclamar | Proceso para vincular una ficha a un usuario, mediante verificación por código en la bio (RF-02) |
 | Datos ingeridos | Datos obtenidos de Instagram. Son de solo lectura para el usuario |
@@ -25,6 +25,6 @@ ultima_actualizacion: 2026-11-25
 | Campaña | Agrupa las cotizaciones de una marca: tipo (temporada, general, segmento u otro), fechas, presupuesto y objetivos (RF-14) |
 | Propuesta abierta | Cotización sin servicio del catálogo del influencer |
 | Visibilidad | Quién marcó interés sin match o visitó la ficha de un perfil (RF-15) |
-| Media kit | Página pública opcional de un influencer para compartir fuera de Sponcer (RF-17) |
+| Media kit | Página pública opcional de un influencer para compartir fuera de Boostup (RF-17) |
 | Slice | Módulo vertical del backend organizado como un hexágono |
 | Adaptador mock | Implementación de un puerto con datos semilla (`contracts/fixtures`) |

@@ -30,8 +30,8 @@ export function bioContainsCode(
   hash: (code: string) => string,
 ): boolean {
   // Versión global de CLAIM_CODE_REGEX: busca todos los códigos de una bio.
-  // Acepta "sponcer-K7M2QX y sponcer-ABCDEF" (2 códigos); rechaza "sponcer-K0M2QX" (tiene 0).
-  // Probar: https://regex101.com/?regex=sponcer-%5BA-HJKMNP-Z2-9%5D%7B6%7D&flags=g&testString=sponcer-K7M2QX+y+sponcer-ABCDEF&flavor=javascript
+  // Acepta "boostup-K7M2QX y boostup-ABCDEF" (2 códigos); rechaza "boostup-K0M2QX" (tiene 0).
+  // Probar: https://regex101.com/?regex=boostup-%5BA-HJKMNP-Z2-9%5D%7B6%7D&flags=g&testString=boostup-K7M2QX+y+boostup-ABCDEF&flavor=javascript
   const candidates = bio.match(new RegExp(CLAIM_CODE_REGEX, 'g')) ?? [];
   return candidates.some((c) => hash(c) === codeHash);
 }

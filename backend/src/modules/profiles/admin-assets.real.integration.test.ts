@@ -16,7 +16,7 @@ import {
 } from './infrastructure/out/supabase/supabase-adapters';
 
 const SUFFIX_LENGTH = 8;
-const COMPANY_EMAIL = 'usuario2@sponcer.local';
+const COMPANY_EMAIL = 'usuario2@boostup.local';
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 

@@ -3,7 +3,7 @@ import { api, type ProfileCard } from '@sponcer/contracts';
 import { demoUser } from '@sponcer/contracts/fixtures';
 import { buildTestApp, call, demoBrand, STATUS } from '../support/app';
 
-describe('Fase 5 · Pruebas de efectividad del sistema (Sponcer)', () => {
+describe('Fase 5 · Pruebas de efectividad del sistema (Boostup)', () => {
   it('mide la precisión de coincidencia del feed por nicho y palabra clave (>= 100%)', async () => {
     const { app } = await buildTestApp();
     const consultas = ['gaming', 'deportes', 'moda'];

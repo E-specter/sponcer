@@ -48,7 +48,7 @@ Extraídos de Figma › Dirección visual (`7:7035` color, `7:7087` tipografía 
 | `--text-nota` (0.75u) | 12 px / 1.45 | Notas, metadatos, línea de afinidad |
 | `--text-micro` | 11 px / 1.45 | Procedencia, ayudas de campo, etiquetas de estado (600) |
 | `--text-eyebrow` | 12 px, 600, MAYÚSCULAS, tracking 0.12em | Antetítulos editoriales |
-| Logo | 30 px (26 px en móvil), 400, tracking −0.05em | "Sponcer" junto al sello |
+| Logo | 30 px (26 px en móvil), 400, tracking −0.05em | "Boostup" junto al sello |
 
 ## Espaciado (u = 16 px)
 

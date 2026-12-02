@@ -16,9 +16,9 @@ export const Me = z.object({
 });
 export type Me = z.infer<typeof Me>;
 
-// Código que el usuario pega en su bio (ADR-002): "sponcer-" + 6 caracteres sin ambiguos (sin 0/O, 1/I/L).
-// Acepta "sponcer-K7M2QX" (también dentro de una bio más larga); rechaza "sponcer-K0M2QX" (tiene 0).
-// Probar: https://regex101.com/?regex=sponcer-%5BA-HJKMNP-Z2-9%5D%7B6%7D&testString=hola+sponcer-K7M2QX&flavor=javascript
+// Código que el usuario pega en su bio (ADR-002): "boostup-" + 6 caracteres sin ambiguos (sin 0/O, 1/I/L).
+// Acepta "boostup-K7M2QX" (también dentro de una bio más larga); rechaza "boostup-K0M2QX" (tiene 0).
+// Probar: https://regex101.com/?regex=boostup-%5BA-HJKMNP-Z2-9%5D%7B6%7D&testString=hola+boostup-K7M2QX&flavor=javascript
 export const CLAIM_CODE_REGEX = new RegExp(`${BRAND.claimPrefix}-[A-HJKMNP-Z2-9]{6}`);
 export const CLAIM_TTL_MINUTES = 30;
 export const CLAIM_MAX_ATTEMPTS_PER_HOUR = 5;

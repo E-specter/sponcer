@@ -1,7 +1,7 @@
 # F8 reducida: fichas previas reales (2026-12-01)
 
 Vía usada: `POST /api/v1/admin/profiles` (adminAddProfile) con un backend puntual en el puerto 3101,
-`ADAPTER_INGESTION=real` y `ADMIN_EMAILS=demo@sponcer.local` por variables de entorno (`backend/.env` intacto).
+`ADAPTER_INGESTION=real` y `ADMIN_EMAILS=demo@boostup.local` por variables de entorno (`backend/.env` intacto).
 
 ## Llamadas a Apify: 6 de 6 (tope agotado)
 | Handle | Resultado | Motivo |

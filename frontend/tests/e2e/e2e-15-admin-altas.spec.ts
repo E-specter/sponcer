@@ -94,12 +94,12 @@ test.describe('F6 · quien no es administrador', () => {
     });
   });
 
-  test('una cuenta demo sembrada (usuario1@sponcer.local) recibe 404 en /admin/*', async ({
+  test('una cuenta demo sembrada (usuario1@boostup.local) recibe 404 en /admin/*', async ({
     page,
     context,
   }) => {
     const list = await admin.auth.admin.listUsers({ perPage: USERS_PAGE });
-    const demo = list.data.users.find((u) => u.email === 'usuario1@sponcer.local');
+    const demo = list.data.users.find((u) => u.email === 'usuario1@boostup.local');
     test.skip(!demo, 'La cuenta demo sembrada no existe en esta BD');
     await loginAs(context, { id: demo!.id, email: demo!.email! });
     await inSeries(SECTIONS, async (section) => {

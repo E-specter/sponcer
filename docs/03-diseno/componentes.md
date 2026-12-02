@@ -10,7 +10,7 @@ Ubicación: `frontend/src/components/ui/`. Valores: [tokens](tokens.md). Captura
 
 | Componente | Variantes y estados | Referencia Figma |
 |---|---|---|
-| `Logo` | Sello de 32 px (26 px en móvil), radio 10, `--gradiente-firma` + `assets/vinculo.svg` en blanco, y la palabra "Sponcer". Variante sobre tinta (texto blanco) y sobre claro (texto tinta) | `7:7020` |
+| `Logo` | Sello de 32 px (26 px en móvil), radio 10, `--gradiente-firma` + `assets/vinculo.svg` en blanco, y la palabra "Boostup". Variante sobre tinta (texto blanco) y sobre claro (texto tinta) | `7:7020` |
 | `Button` | **primario** (violeta, texto blanco, 600 14 px); **secundario** (blanco, borde, texto violeta); **texto** (sin fondo ni borde, texto violeta); **deshabilitado**. Hover del primario `#5A1CA7`. Foco con anillo exterior. Ancho completo opcional | `7:7157`, `7:7249` |
 | `Field` | Etiqueta persistente (12 px, 600) arriba, campo de 46 px, ayuda (11 px, secundario), error (borde y texto en `--color-error`) | `7:7183` |
 | `SearchField` | Icono `search` de 18 px a la izquierda; en Descubrir, 52 px de alto con la etiqueta "Buscar" a la derecha | `7:7187`, Demo `7:7406` |

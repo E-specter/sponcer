@@ -8,8 +8,8 @@ import { createWorld } from './support/world';
 const world = createWorld();
 test.afterAll(() => world.cleanup());
 
-// Código de reclamo: "sponcer-" + 6 caracteres sin ambiguos (CLAIM_CODE_REGEX del contrato).
-const CODE_FORMAT = 'sponcer-';
+// Código de reclamo: "boostup-" + 6 caracteres sin ambiguos (CLAIM_CODE_REGEX del contrato).
+const CODE_FORMAT = 'boostup-';
 const CODE_SUFFIX_LENGTH = 6;
 const CODE_LENGTH = CODE_FORMAT.length + CODE_SUFFIX_LENGTH;
 

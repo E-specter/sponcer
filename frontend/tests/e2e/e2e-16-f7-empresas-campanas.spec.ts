@@ -29,8 +29,8 @@ const CONFIGURED_ORIGIN = 'http://localhost:4321/**';
 const USERS_PAGE_SIZE = 1000;
 const INVALID_RUC = '20100070971';
 const DEMO_ACCOUNTS = [
-  { email: 'demo@sponcer.local', kind: 'Empresa', section: 'Mis marcas' },
-  { email: 'demo-influencer@sponcer.local', kind: 'Influencer', section: 'Mis cuentas' },
+  { email: 'demo@boostup.local', kind: 'Empresa', section: 'Mis marcas' },
+  { email: 'demo-influencer@boostup.local', kind: 'Influencer', section: 'Mis cuentas' },
 ] as const;
 
 /** Entra con un correo nuevo por el enlace mágico real (Mailpit); Supabase puede redirigir a :4321 (allow-list). */
@@ -484,7 +484,7 @@ test('F7-A2: un administrador sin registro puede abrir /admin/exclusiones', asyn
   page,
   context,
 }) => {
-  const email = 'admin@sponcer.test';
+  const email = 'admin@boostup.test';
   const existing = (await admin.auth.admin.listUsers({ perPage: USERS_PAGE_SIZE })).data.users.find(
     (u) => u.email === email,
   );

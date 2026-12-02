@@ -63,7 +63,7 @@ export function truncateBio(text: string, max: number = MAX_CARD_BIO): string {
   return `${(lastSpace > 0 ? cut.slice(0, lastSpace) : cut).trimEnd()}${ELLIPSIS}`;
 }
 
-/** Bio de la tarjeta: la declarada en Sponcer o, si no hay, la de Instagram; `null` si no hay ninguna. */
+/** Bio de la tarjeta: la declarada en Boostup o, si no hay, la de Instagram; `null` si no hay ninguna. */
 export function cardBio(
   declared: Declared | null,
   snap: IgProfileSnapshot | null,

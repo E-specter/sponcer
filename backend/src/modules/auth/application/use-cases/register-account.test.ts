@@ -34,7 +34,7 @@ function setup() {
     ok({ ...u, account: await accounts.get(u.userId), profiles: [], isAdmin: false });
   return { accounts, register: makeRegisterAccount({ accounts, getCurrentUser }) };
 }
-const newUser = () => ({ userId: crypto.randomUUID(), email: 'nuevo@sponcer.local' });
+const newUser = () => ({ userId: crypto.randomUUID(), email: 'nuevo@boostup.local' });
 
 describe('registro', () => {
   it('antes de registrarse la cuenta está pendiente', async () => {

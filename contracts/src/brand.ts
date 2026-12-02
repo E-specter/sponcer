@@ -5,12 +5,12 @@
  */
 export const BRAND = {
   /** Nombre visible en la web, correos, títulos y documentos. */
-  name: 'Sponcer',
+  name: 'Boostup',
   /** Lema de la portada y de las metaetiquetas. */
   tagline: 'Tu próximo punto en común.',
   /** Prefijo del código que se pega en la bio para reclamar una cuenta (minúsculas, sin espacios). */
-  claimPrefix: 'sponcer',
+  claimPrefix: 'boostup',
   /** Dominio de las cuentas demo (ficticio, no recibe correo). */
-  demoDomain: 'sponcer.local',
+  demoDomain: 'boostup.local',
 } as const;
 export type Brand = typeof BRAND;

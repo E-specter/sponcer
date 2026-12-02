@@ -71,7 +71,7 @@ export function describeRemovalRequestStoreContract(
       expect(await recorded()).toHaveLength(TWO);
     });
 
-    it('acepta pedidos de handles que no existen en Sponcer', async () => {
+    it('acepta pedidos de handles que no existen en Boostup', async () => {
       const { store, recorded, handle } = await factory();
       await expect(
         store.add({ handle: `${handle}.zz`, email: 'a@correo.pe', createdAt: T0 }),

@@ -33,8 +33,8 @@ describe('contratos', () => {
   });
 
   it('el código de verificación se encuentra dentro de una bio', () => {
-    expect(CLAIM_CODE_REGEX.test('hola 👋 sponcer-K7M2QX gracias')).toBe(true);
-    expect(CLAIM_CODE_REGEX.test('sponcer-K0M2QX')).toBe(false);
+    expect(CLAIM_CODE_REGEX.test('hola 👋 boostup-K7M2QX gracias')).toBe(true);
+    expect(CLAIM_CODE_REGEX.test('boostup-K0M2QX')).toBe(false);
   });
 
   it('acepta imágenes absolutas o rutas locales seguras', () => {
