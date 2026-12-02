@@ -30,6 +30,10 @@ export const makeIngestProfile =
     const fetched = cached ? ok(cached.snapshot) : await d.source.fetchProfile(handle.value);
     if (!fetched.ok) return fetched;
     // RF-01 / RNF-05: solo cuentas profesionales y públicas; las demás ni se guardan.
+    // ADR-011: con `reviewNonProfessional`, una pública no profesional se devuelve sin guardar para la revisión manual.
+    if (opts?.reviewNonProfessional && !fetched.value.isPrivate && !fetched.value.isBusiness) {
+      return ok({ snapshotId: '', snapshot: fetched.value, cached: false, needsReview: true });
+    }
     if (fetched.value.isPrivate || !fetched.value.isBusiness) {
       return err(new DomainError('FORBIDDEN', 'Solo se ingieren cuentas públicas y profesionales'));
     }

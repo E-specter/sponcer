@@ -7,6 +7,7 @@ import { makeFetchLiveBio } from './application/use-cases/fetch-live-bio';
 import { makeGetApifyUsage } from './application/use-cases/get-apify-usage';
 import { makeGetLatestSnapshot } from './application/use-cases/get-latest-snapshot';
 import { makeHandleProfileRemoved } from './application/use-cases/handle-profile-removed';
+import { SNAPSHOT_RETENTION } from './domain/snapshot-freshness';
 import { makeIngestProfile } from './application/use-cases/ingest-profile';
 import { createSupabaseImageStore } from './infrastructure/out/storage/supabase-image-store';
 import { createApifyLimits } from './infrastructure/out/apify/apify-limits';
@@ -64,6 +65,12 @@ export function createIngestionModule(deps: {
         bus: deps.bus,
         now,
       }),
+      storeSnapshot: async (snapshot) => {
+        const profilePicUrl = await images.store(snapshot.handle, snapshot.profilePicUrl);
+        const saved = await snapshots.save({ ...snapshot, profilePicUrl });
+        await snapshots.prune(snapshot.handle, SNAPSHOT_RETENTION);
+        return { snapshotId: saved.id };
+      },
       fetchLiveBio: makeFetchLiveBio({ source }),
       getLatestSnapshot: makeGetLatestSnapshot({ snapshots }),
       purgeHandle: async (handle) => {

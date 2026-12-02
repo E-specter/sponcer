@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DomainEvent } from '@sponcer/contracts';
+import { fixtureProfiles } from '@sponcer/contracts/fixtures';
 import { createEventBus } from '../../../../shared/events/event-bus';
 import { createIngestionModule } from '../../ingestion.module';
 
@@ -42,6 +43,29 @@ describe('IngestProfile', () => {
   it('handle inválido: VALIDATION_ERROR', async () => {
     const r = await setup().mod.api.ingestProfile('Nombre Inválido');
     expect(!r.ok && r.error.code).toBe('VALIDATION_ERROR');
+  });
+});
+
+describe('ADR-011: revisión de no profesionales', () => {
+  const PERSONAL = fixtureProfiles.find((p) => !p.snapshot.isBusiness)!.snapshot;
+
+  it('sin la opción rechaza; con ella devuelve el snapshot sin guardarlo ni publicar', async () => {
+    const s = setup();
+    const plain = await s.mod.api.ingestProfile(PERSONAL.handle, { force: true });
+    expect(!plain.ok && plain.error.code).toBe('FORBIDDEN');
+    const r = await s.mod.api.ingestProfile(PERSONAL.handle, {
+      force: true,
+      reviewNonProfessional: true,
+    });
+    expect(r.ok && r.value.needsReview).toBe(true);
+    expect(s.events).toHaveLength(0);
+  });
+
+  it('storeSnapshot guarda el snapshot y lo deja como el más reciente', async () => {
+    const s = setup();
+    const { snapshotId } = await s.mod.api.storeSnapshot({ ...PERSONAL, handle: NEW_HANDLE });
+    expect(snapshotId).not.toBe('');
+    expect((await s.mod.api.getLatestSnapshot(NEW_HANDLE))?.isBusiness).toBe(false);
   });
 });
 

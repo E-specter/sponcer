@@ -67,8 +67,13 @@ export interface MockInstagramSource extends InstagramSource {
 
 export function createMockInstagramSource(now: () => Date): MockInstagramSource {
   const pendingCodes = new Map<string, string>();
-  const base = (handle: string): IgProfileSnapshot =>
-    fixtureByHandle.get(handle) ?? genericSnapshot(handle, now());
+  // Solo mock: `personal.*` es pública no profesional y `privada.*` es privada (pruebas de la revisión manual, ADR-011).
+  const base = (handle: string): IgProfileSnapshot => {
+    const generic = () => genericSnapshot(handle, now());
+    if (handle.startsWith('personal.')) return { ...generic(), isBusiness: false };
+    if (handle.startsWith('privada.')) return { ...generic(), isPrivate: true };
+    return fixtureByHandle.get(handle) ?? generic();
+  };
   return {
     setPendingCode: (handle, code) => void pendingCodes.set(handle, code),
     fetchProfile: async (handle) =>
