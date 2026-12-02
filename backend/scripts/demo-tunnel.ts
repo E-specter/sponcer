@@ -29,9 +29,11 @@ const run = (cmd: string, args: string[], env: NodeJS.ProcessEnv = {}): ChildPro
     cwd: ROOT,
     shell: IS_WINDOWS,
     env: { ...process.env, ...env },
-    stdio: ['ignore', 'pipe', 'pipe'],
+    // npm (backend, frontend) escribe directo a nuestra salida: un pipe que nadie lee se llena (~64 KB)
+    // y en Windows bloquea al hijo en su siguiente log (backend colgado tras ~23 cargas, 2-dic).
+    // Solo cloudflared va por pipe, porque leemos su URL.
+    stdio: cmd === 'npm' ? ['ignore', 'inherit', 'inherit'] : ['ignore', 'pipe', 'pipe'],
   });
-  if (cmd === 'npm') child.stderr?.pipe(process.stderr);
   children.push(child);
   return child;
 };
