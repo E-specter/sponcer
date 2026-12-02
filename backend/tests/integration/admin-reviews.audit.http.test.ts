@@ -154,73 +154,63 @@ describe('F10 · revisión manual (auditoría)', () => {
     expect(blocked.body.error.details).toEqual({ reason: 'blocked' });
   });
 
-  // Defecto conocido (ver reporte, A1): una exclusión ARCO aplicada mientras la cuenta está en revisión no purga la
-  // revisión (con su snapshot) y el admin aún puede aprobarla. `it.fails` pasa a verde cuando se corrija.
-  it.fails(
-    'ARCO aplicada sobre un handle en revisión: ya no se puede aprobar (409/403)',
-    async () => {
-      const { t, load, approve } = await setup();
-      const handle = 'personal.arco';
-      const { reviewId } = (await load(handle, 'creator')).body;
-      await call(t.app, 'post', removalPath(handle), null, { email: 'titular@correo.pe' });
-      const list = await call(t.app, 'get', `${api.adminListRemovals.path}?limit=50`, demoUser.id);
-      const req = list.body.items.find((x: { igHandle: string }) => x.igHandle === handle);
-      await call(
-        t.app,
-        'post',
-        api.adminReviewRemoval.path.replace(':requestId', req.id),
-        demoUser.id,
-        { decision: 'apply' },
-      );
-      await sleep(SETTLE_MS);
-      const res = await approve(reviewId, 'creator');
-      expect([STATUS.CONFLICT, STATUS.FORBIDDEN]).toContain(res.status);
-    },
-  );
+  // A1: la exclusión ARCO purga la revisión pendiente (con su snapshot): ya no se puede aprobar.
+  it('ARCO aplicada sobre un handle en revisión: ya no se puede aprobar (404/409/403)', async () => {
+    const { t, load, approve } = await setup();
+    const handle = 'personal.arco';
+    const { reviewId } = (await load(handle, 'creator')).body;
+    await call(t.app, 'post', removalPath(handle), null, { email: 'titular@correo.pe' });
+    const list = await call(t.app, 'get', `${api.adminListRemovals.path}?limit=50`, demoUser.id);
+    const req = list.body.items.find((x: { igHandle: string }) => x.igHandle === handle);
+    await call(
+      t.app,
+      'post',
+      api.adminReviewRemoval.path.replace(':requestId', req.id),
+      demoUser.id,
+      { decision: 'apply' },
+    );
+    await sleep(SETTLE_MS);
+    const res = await approve(reviewId, 'creator');
+    expect([STATUS.NOT_FOUND, STATUS.CONFLICT, STATUS.FORBIDDEN]).toContain(res.status);
+  });
 
-  // Defecto conocido (A2): la decisión se reserva antes de crear la ficha; si storeSnapshot falla, la revisión queda
-  // `approved` sin ficha y no se puede reintentar (409).
-  it.fails(
-    'si falla la creación de la ficha, la revisión sigue pendiente (reintentable)',
-    async () => {
-      const a = createProfilesMockAdapters();
-      const snapshot = {
-        ...fixtureProfiles[0]!.snapshot,
-        handle: 'cuenta.falla',
-        isBusiness: false,
-      };
-      const review = await a.reviews.addPending({
-        handle: 'cuenta.falla',
-        role: 'creator',
-        snapshot,
-        requestedBy: 'a@x.pe',
-        createdAt: new Date(0),
-      });
-      const decide = makeAdminDecideReview({
-        reviews: a.reviews,
-        profiles: a.profiles,
-        writer: a.profiles,
-        ingester: {
-          ingest: async () => {
-            throw new Error('no aplica');
-          },
-          storeSnapshot: async () => {
-            throw new Error('Storage caído');
-          },
+  // M1: si storeSnapshot falla, la revisión vuelve a `pending` y se puede reintentar.
+  it('si falla la creación de la ficha, la revisión sigue pendiente (reintentable)', async () => {
+    const a = createProfilesMockAdapters();
+    const snapshot = {
+      ...fixtureProfiles[0]!.snapshot,
+      handle: 'cuenta.falla',
+      isBusiness: false,
+    };
+    const review = await a.reviews.addPending({
+      handle: 'cuenta.falla',
+      role: 'creator',
+      snapshot,
+      requestedBy: 'a@x.pe',
+      createdAt: new Date(0),
+    });
+    const decide = makeAdminDecideReview({
+      reviews: a.reviews,
+      profiles: a.profiles,
+      writer: a.profiles,
+      ingester: {
+        ingest: async () => {
+          throw new Error('no aplica');
         },
-        assembler: createProfileAssembler({
-          snapshots: { getByHandle: async () => snapshot },
-          classifications: a.classifications,
-          services: a.services,
-          now: () => new Date(0),
-        }),
-        bus: createEventBus(),
-        now: () => new Date(1),
-      });
-      await decide('adm@x.pe', review.id, { decision: 'approve', role: 'creator' }).catch(
-        () => null,
-      );
-      expect((await a.reviews.findById(review.id))?.status).toBe('pending');
-    },
-  );
+        storeSnapshot: async () => {
+          throw new Error('Storage caído');
+        },
+      },
+      assembler: createProfileAssembler({
+        snapshots: { getByHandle: async () => snapshot },
+        classifications: a.classifications,
+        services: a.services,
+        now: () => new Date(0),
+      }),
+      bus: createEventBus(),
+      now: () => new Date(1),
+    });
+    await decide('adm@x.pe', review.id, { decision: 'approve', role: 'creator' }).catch(() => null);
+    expect((await a.reviews.findById(review.id))?.status).toBe('pending');
+  });
 });

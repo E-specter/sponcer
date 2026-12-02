@@ -245,9 +245,8 @@ describe.skipIf(!hasSupabase)('F10 · revisión manual (Supabase local)', () => 
     expect(list.body.items[0]).toHaveProperty('snapshot.handle');
   });
 
-  // Defecto conocido (ver reporte, M1): el reviewId no se valida como uuid; Postgres rechaza el texto y sale un 500.
-  it.fails('un reviewId que no es uuid no produce un error de servidor', async () => {
+  it('un reviewId que no es uuid da 400 VALIDATION_ERROR', async () => {
     const res = await post(admin.jwt, decisionPath('no-es-uuid'), { decision: 'reject' });
-    expect(res.status).toBeLessThan(STATUS.SERVER_ERROR);
+    expect([res.status, res.body.error?.code]).toEqual([STATUS.BAD_REQUEST, 'VALIDATION_ERROR']);
   });
 });
