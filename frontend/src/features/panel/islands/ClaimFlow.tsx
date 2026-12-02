@@ -1,6 +1,7 @@
 import { PUBLIC_API_MODE } from 'astro:env/client';
 import { useState, type SubmitEvent } from 'react';
 import {
+  BRAND,
   CLAIM_TTL_MINUTES,
   StartClaimRequest,
   type Claim,
@@ -144,8 +145,8 @@ export default function ClaimFlow({ fixedRole, after }: Props) {
       {claim && !verified && (
         <div className="stack">
           <p>
-            Pega este código en la biografía de <strong>@{claim.handle}</strong>. Vale{' '}
-            {CLAIM_TTL_MINUTES} minutos.
+            Pega este código (empieza por «{BRAND.claimPrefix}-») en la biografía de{' '}
+            <strong>@{claim.handle}</strong>. Vale {CLAIM_TTL_MINUTES} minutos.
           </p>
           <p className="row">
             <code className="code" id="claim-code">

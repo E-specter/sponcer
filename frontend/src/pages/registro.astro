@@ -1,4 +1,5 @@
 ---
+import { BRAND } from '@sponcer/contracts';
 import Public from '../layouts/Public.astro';
 import { getMe } from '../lib/session';
 import Onboarding from '../features/registro/islands/Onboarding';
@@ -10,7 +11,7 @@ if (me.account.accountKind && me.profiles.length > 0) return Astro.redirect('/pa
 
 <Public title="Crea tu cuenta" noindex>
   <p class="eyebrow">Registro</p>
-  <h1>Crea tu cuenta en Sponcer</h1>
+  <h1>Crea tu cuenta en {BRAND.name}</h1>
   <p class="lead">
     Sesión: {me.email}. Cuatro pasos: tipo de cuenta, tus datos, consentimiento y tu primer perfil de
     Instagram.

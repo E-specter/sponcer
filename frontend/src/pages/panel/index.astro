@@ -1,4 +1,5 @@
 ---
+import { BRAND } from '@sponcer/contracts';
 import App from '../../layouts/App.astro';
 import { call } from '../../lib/api';
 import { getMe } from '../../lib/session';
@@ -21,7 +22,7 @@ const details = await Promise.all(
     <p class="eyebrow">Tu espacio / perfiles</p>
     <h1>Mi panel</h1>
     <p class="lead">
-      {kind ? `${accountName(me.account, me.email)} (${ACCOUNT_KIND_LABEL[kind]}).` : ''} Sesión: {me.email}. Aquí editas lo que declaras en Sponcer; lo ingerido de Instagram es de solo lectura.
+      {kind ? `${accountName(me.account, me.email)} (${ACCOUNT_KIND_LABEL[kind]}).` : ''} Sesión: {me.email}. Aquí editas lo que declaras en {BRAND.name}; lo ingerido de Instagram es de solo lectura.
     </p>
   </header>
 

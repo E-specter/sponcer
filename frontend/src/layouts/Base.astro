@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { BRAND } from '@sponcer/contracts';
 
 interface Props {
   title: string;
@@ -9,7 +10,7 @@ interface Props {
   /** Páginas con datos de perfiles: no indexables (RF-01, RNF-05). */
   noindex?: boolean;
 }
-const { title, description = 'Sponcer empareja influencers con marcas para colaboraciones más relevantes.', bodyClass, noindex = false } = Astro.props;
+const { title, description = `${BRAND.name} empareja influencers con marcas para colaboraciones más relevantes. ${BRAND.tagline}`, bodyClass, noindex = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -19,12 +20,12 @@ const { title, description = 'Sponcer empareja influencers con marcas para colab
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Sponcer" />
-    <meta property="og:title" content={`${title} · Sponcer`} />
+    <meta property="og:site_name" content={BRAND.name} />
+    <meta property="og:title" content={`${title} · ${BRAND.name}`} />
     <meta property="og:description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" href="/assets/vinculo.svg" type="image/svg+xml" />
-    <title>{title} · Sponcer</title>
+    <title>{title} · {BRAND.name}</title>
   </head>
   <body class={bodyClass}>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>

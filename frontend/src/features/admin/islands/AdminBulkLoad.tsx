@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { AdminAddProfileRequest, type ProfileRole } from '@sponcer/contracts';
+import { AdminAddProfileRequest, type ErrorCode, type ProfileRole } from '@sponcer/contracts';
 import { ApiError } from '../../../lib/api/bff';
 import { Field } from '../../../components/ui/Field';
 import { Tag } from '../../../components/ui/Tag';
@@ -10,7 +10,7 @@ interface Entry {
   handle: string;
   role: ProfileRole;
 }
-type Outcome = { state: 'ok' } | { state: 'rejected'; reason: string };
+type Outcome = { state: 'ok' } | { state: 'review' } | { state: 'rejected'; reason: string };
 
 const ROLE_WORD: Record<string, ProfileRole> = {
   marca: 'brand',
@@ -31,18 +31,28 @@ export function parseLines(text: string, fallback: ProfileRole): Entry[] {
     });
 }
 
-/** Motivo legible a partir del error del backend (código + mensaje). */
+const REASON_BY_DETAIL: Record<string, string> = {
+  private: 'Cuenta privada',
+  blocked: 'Excluida (pedido ARCO)',
+  removed: 'Excluida (pedido ARCO)',
+};
+const REASON_BY_CODE: Partial<Record<ErrorCode, string>> = {
+  CONFLICT: 'Ya existe',
+  NOT_FOUND: 'No existe en Instagram',
+  FORBIDDEN: 'Cuenta privada o excluida (pedido ARCO)',
+  VALIDATION_ERROR: 'Handle no válido',
+  RATE_LIMITED: 'Límite de ingestas alcanzado, reintenta luego',
+};
+
+/** Motivo legible a partir del código del error y su `details.reason`, nunca del texto del mensaje. */
 export function reasonOf(e: unknown): string {
   if (!(e instanceof ApiError)) return 'Error inesperado de red';
-  const msg = e.message.toLowerCase();
-  if (e.code === 'CONFLICT' || msg.includes('ya existe')) return 'Ya existe';
-  if (msg.includes('privad')) return 'Cuenta privada';
-  if (msg.includes('profesional') || msg.includes('business')) return 'No es cuenta profesional';
-  if (msg.includes('exclu') || msg.includes('bloquead')) return 'Excluida (pedido ARCO)';
-  if (e.code === 'NOT_FOUND' || msg.includes('no existe') || msg.includes('no encontr'))
-    return 'No existe en Instagram';
-  if (e.code === 'RATE_LIMITED') return 'Límite de ingestas alcanzado, reintenta luego';
-  return e.message;
+  const detail = (e.details as { reason?: unknown } | null | undefined)?.reason;
+  return (
+    (typeof detail === 'string' ? REASON_BY_DETAIL[detail] : undefined) ??
+    REASON_BY_CODE[e.code] ??
+    e.message
+  );
 }
 
 export default function AdminBulkLoad() {
@@ -70,8 +80,8 @@ export default function AdminBulkLoad() {
       if (!parsed.success) outcome = { state: 'rejected', reason: 'Handle no válido' };
       else {
         try {
-          await addProfile(parsed.data);
-          outcome = { state: 'ok' };
+          const res = await addProfile(parsed.data);
+          outcome = { state: res.status === 'created' ? 'ok' : 'review' };
         } catch (e) {
           outcome = { state: 'rejected', reason: reasonOf(e) };
         }
@@ -83,7 +93,8 @@ export default function AdminBulkLoad() {
   }
 
   const done = results.length;
-  const loaded = results.filter((r) => r.outcome.state === 'ok').length;
+  const count = (state: Outcome['state']) =>
+    results.filter((r) => r.outcome.state === state).length;
 
   return (
     <section className="card stack" aria-labelledby="bulk-title">
@@ -133,7 +144,8 @@ export default function AdminBulkLoad() {
         <div aria-live="polite" className="stack">
           <progress max={total} value={done} aria-label="Progreso de la carga" />
           <p className="small">
-            {done} de {total} procesadas · {loaded} cargadas
+            {done} de {total} procesadas · {count('ok')} cargadas · {count('review')} en revisión ·{' '}
+            {count('rejected')} rechazadas
             {stopped && ' · Detenido antes de terminar'}
           </p>
           <ul role="list" className="stack">
@@ -142,6 +154,14 @@ export default function AdminBulkLoad() {
                 <span>@{entry.handle.replace(/^@/, '')}</span>
                 {outcome.state === 'ok' ? (
                   <Tag tone="exito">Cargado</Tag>
+                ) : outcome.state === 'review' ? (
+                  <>
+                    <Tag tone="accion">En revisión</Tag>
+                    <span className="small muted">
+                      En revisión manual: cuenta no profesional.{' '}
+                      <a href="/admin/revision">Ver la cola</a>
+                    </span>
+                  </>
                 ) : (
                   <>
                     <Tag tone="error">Rechazado</Tag>

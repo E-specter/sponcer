@@ -5,6 +5,7 @@ import {
   CompanyInput,
   InfluencerInput,
   MAX_SHORT_TEXT,
+  BRAND,
   RegisterRequest,
   documentError,
   type AccountKind,
@@ -214,7 +215,7 @@ export default function Onboarding({ accountKind: initialKind }: Props) {
         {step === 'type' && (
           <form onSubmit={nextFromType} noValidate>
             <fieldset aria-describedby={errors.kind ? 'reg-kind-error' : undefined}>
-              <legend>¿Cómo vas a usar Sponcer?</legend>
+              <legend>¿Cómo vas a usar {BRAND.name}?</legend>
               {(['company', 'influencer'] as const).map((k) => (
                 <Choice
                   key={k}

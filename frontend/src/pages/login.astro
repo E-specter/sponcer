@@ -1,4 +1,5 @@
 ---
+import { BRAND } from '@sponcer/contracts';
 import { PUBLIC_AUTH_MODE, PUBLIC_DEMO_LOGIN } from 'astro:env/client';
 import { DEMO_PASSWORD } from 'astro:env/server';
 import Public from '../layouts/Public.astro';
@@ -47,7 +48,7 @@ if (Astro.request.method === 'POST' && PUBLIC_AUTH_MODE === 'supabase') {
 
 <Public title="Ingresar">
   <p class="eyebrow">Acceso</p>
-  <h1>Entrar a Sponcer</h1>
+  <h1>Entrar a {BRAND.name}</h1>
   {
     message && (
       <div class={`alert ${failed ? 'alert-error' : 'alert-success'}`} role={failed ? 'alert' : 'status'}>

@@ -1,0 +1,12 @@
+---
+import AdminShell from '../../layouts/AdminShell.astro';
+import AdminReviews from '../../features/admin/islands/AdminReviews';
+---
+
+<AdminShell
+  section="revision"
+  title="Revisión manual"
+  lead="Cuentas públicas que Instagram marca como no profesionales. Revisa sus datos y decide si entran como influencer, como marca o se descartan."
+>
+  <AdminReviews client:load />
+</AdminShell>
