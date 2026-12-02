@@ -1,4 +1,5 @@
 ---
+import { BRAND } from '@sponcer/contracts';
 import App from '../../layouts/App.astro';
 import { ApiError, call } from '../../lib/api';
 import { getMe } from '../../lib/session';
@@ -64,7 +65,7 @@ try {
             <p class="row" aria-label="Nichos clasificados">
               {profile.classification.niches.map((n) => (
                 <Chip>
-                  {NICHE_LABEL[n.niche]} · {n.source === 'declared' ? 'declarado en Sponcer' : 'detectado en Instagram'}
+                  {NICHE_LABEL[n.niche]} · {n.source === 'declared' ? `declarado en ${BRAND.name}` : 'detectado en Instagram'}
                 </Chip>
               ))}
             </p>

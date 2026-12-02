@@ -77,6 +77,7 @@ const SCREENS: Screen[] = [
   { name: 'mensajes', path: `/mensajes/${matchId}`, as: 'creator' },
   { name: 'admin-exclusiones', path: '/admin/exclusiones', as: 'brand' },
   { name: 'admin-perfiles', path: '/admin/perfiles', as: 'brand' },
+  { name: 'admin-revision', path: '/admin/revision', as: 'brand' },
   { name: 'admin-invitaciones', path: '/admin/invitaciones', as: 'brand' },
   { name: 'admin-administradores', path: '/admin/administradores', as: 'brand' },
   { name: 'privacidad', path: '/privacidad' },

@@ -1,4 +1,5 @@
 ---
+import { BRAND } from '@sponcer/contracts';
 import Public from '../../layouts/Public.astro';
 import RemovalForm from '../../features/removal/islands/RemovalForm';
 
@@ -9,7 +10,7 @@ const handle = Astro.params.handle ?? '';
   <h1>Solicitar exclusión de @{handle}</h1>
   <p>
     Si eres el titular de esta cuenta puedes pedir que dejemos de mostrarla y que borremos sus
-    datos (Ley N.º 29733). No necesitas cuenta en Sponcer.
+    datos (Ley N.º 29733). No necesitas cuenta en {BRAND.name}.
   </p>
   <RemovalForm client:load handle={handle} />
 </Public>

@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import type { FeedItem } from '@sponcer/contracts';
+import { BRAND, type FeedItem } from '@sponcer/contracts';
 import QuoteDialog from '../../campaigns/islands/QuoteDialog';
 import { Chip } from '../../../components/ui/Chip';
 import { ProfileCard } from '../../../components/ui/ProfileCard';
@@ -59,7 +59,7 @@ export default function FeedCard({ item, busy, onInterest, onDismiss, viewerBran
         card.bioSource === 'instagram'
           ? `Bio compartida · Instagram · @${card.handle}`
           : card.bioSource === 'declared'
-            ? 'Declarado en Sponcer'
+            ? `Declarado en ${BRAND.name}`
             : null
       }
       niches={card.niches.map((n) => (

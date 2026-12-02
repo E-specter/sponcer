@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { ProfileDetail } from '@sponcer/contracts';
+import { ProfileDetail, type IgProfileSnapshot } from '@sponcer/contracts';
 import { demoInfluencer, demoUser, fixtureProfiles } from '@sponcer/contracts/fixtures';
 import { createApp } from '../../app';
 import { loadEnv } from '../../config/env';
@@ -21,10 +21,13 @@ const idOf = (handle: string) => fixtureProfiles.find((p) => p.snapshot.handle =
 const NO_OWNER = idOf('mateo.deportes.demo');
 const OWNED = idOf('sofi.moda.demo');
 
-function setup() {
+function setup(review?: IgProfileSnapshot) {
   const bus = createEventBus();
   const ingested: Array<{ handle: string; force?: boolean }> = [];
   const purged: string[] = [];
+  const stored: IgProfileSnapshot[] = [];
+  const events: string[] = [];
+  bus.subscribe('ProfileIngested', (e) => void events.push(e.igHandle));
   const profiles = createProfilesModule({
     adapter: 'mock',
     bus,
@@ -32,7 +35,11 @@ function setup() {
     ingester: {
       ingest: async (handle, opts) => {
         ingested.push({ handle, force: opts?.force });
-        return ok({ snapshotId: 's' });
+        return ok({ snapshotId: 's', ...(review ? { review } : {}) });
+      },
+      storeSnapshot: async (s) => {
+        stored.push(s);
+        return { snapshotId: 'stored' };
       },
     },
     purgeHandle: async (h) => void purged.push(h),
@@ -44,7 +51,7 @@ function setup() {
     authMiddleware: auth.middleware,
     routers: [profiles.router],
   });
-  return { app, ingested, purged };
+  return { app, ingested, purged, stored, events };
 }
 
 describe('admin: gestión de activos (F9)', () => {
@@ -102,6 +109,15 @@ describe('admin: gestión de activos (F9)', () => {
     expect(
       (await request(app).post(url(NO_OWNER)).send({ email: demoUser.email }).set(ADMIN)).status,
     ).toBe(CONFLICT);
+  });
+
+  it('refresh acepta una pública no profesional: guarda el snapshot y reclasifica', async () => {
+    const snap = fixtureProfiles.find((p) => p.id === OWNED)!.snapshot;
+    const { app, stored, events } = setup({ ...snap, isBusiness: false });
+    const r = await request(app).post(`/api/v1/admin/profiles/${OWNED}/refresh`).set(ADMIN);
+    expect(r.status).toBe(OK);
+    expect(stored).toHaveLength(1);
+    expect(events).toEqual([snap.handle]);
   });
 
   it('refresh fuerza la reingesta; remove-fictitious devuelve el conteo y no bloquea handles', async () => {

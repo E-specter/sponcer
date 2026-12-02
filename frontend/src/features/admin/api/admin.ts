@@ -3,6 +3,8 @@ import type {
   AdminAddProfileRequest,
   AdminProfilesQuery,
   RemovalStatus,
+  ReviewDecisionRequest,
+  ReviewStatus,
   ReviewRemovalRequest,
 } from '@sponcer/contracts';
 import { callBff } from '../../../lib/api/bff';
@@ -39,3 +41,9 @@ export const listAdmins = () => callBff('adminListAdmins');
 export const grantAdmin = (email: string) => callBff('adminGrantAdmin', { body: { email } });
 
 export const revokeAdmin = (email: string) => callBff('adminRevokeAdmin', { body: { email } });
+
+export const listReviews = (status: ReviewStatus, cursor?: string) =>
+  callBff('adminListReviews', { query: { status, cursor } });
+
+export const decideReview = (reviewId: string, body: ReviewDecisionRequest) =>
+  callBff('adminDecideReview', { params: { reviewId }, body });

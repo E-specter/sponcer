@@ -14,6 +14,7 @@ import {
   makeAdminListRemovals,
   makeAdminReviewRemoval,
 } from './application/use-cases/admin-removals';
+import { makeAdminDecideReview, makeAdminListReviews } from './application/use-cases/admin-reviews';
 import { makeAdminAddProfile } from './application/use-cases/admin-add-profile';
 import {
   makeAdminApifyUsage,
@@ -37,6 +38,7 @@ import {
   createSupabaseProfileClaimer,
   createSupabaseProfileRepository,
   createSupabaseRemovalStore,
+  createSupabaseReviewStore,
   createSupabaseServiceRepository,
 } from './infrastructure/out/supabase/supabase-adapters';
 
@@ -83,6 +85,7 @@ export function createProfilesModule(deps: {
           profiles: createSupabaseProfileRepository(deps.supabase, now),
           services: createSupabaseServiceRepository(deps.supabase),
           removals: createSupabaseRemovalStore(deps.supabase),
+          reviews: createSupabaseReviewStore(deps.supabase),
           claimer: createSupabaseProfileClaimer(deps.supabase),
           accounts: createSupabaseAccountDirectory(deps.supabase),
         }
@@ -96,6 +99,9 @@ export function createProfilesModule(deps: {
 
   const snapshots = deps.snapshots ?? a.snapshots;
   const classifications = deps.classifications ?? a.classifications;
+
+  // ARCO (RNF-05): una exclusión también borra las revisiones pendientes (con su snapshot) del handle.
+  deps.bus.subscribe('ProfileRemoved', (e) => a.reviews.deleteByHandle(e.igHandle));
 
   return {
     api: {
@@ -111,7 +117,22 @@ export function createProfilesModule(deps: {
               writer: a.profiles,
               assembler,
               ingester: deps.ingester,
+              reviews: a.reviews,
               bus: deps.bus,
+              now,
+            })(...args)
+          : err(new DomainError('UPSTREAM_ERROR', 'La ingesta no está disponible')),
+      adminListReviews: makeAdminListReviews({ reviews: a.reviews }),
+      adminDecideReview: async (...args) =>
+        deps.ingester
+          ? makeAdminDecideReview({
+              reviews: a.reviews,
+              profiles: a.profiles,
+              writer: a.profiles,
+              ingester: deps.ingester,
+              assembler,
+              bus: deps.bus,
+              now,
             })(...args)
           : err(new DomainError('UPSTREAM_ERROR', 'La ingesta no está disponible')),
       adminListProfiles: makeAdminListProfiles({
@@ -126,6 +147,7 @@ export function createProfilesModule(deps: {
               reader: a.profiles,
               ingester: deps.ingester,
               assembler,
+              bus: deps.bus,
             })(...args)
           : err(new DomainError('UPSTREAM_ERROR', 'La ingesta no está disponible')),
       adminRemoveProfile: makeAdminRemoveProfile({

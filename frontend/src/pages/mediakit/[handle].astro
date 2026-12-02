@@ -1,4 +1,5 @@
 ---
+import { BRAND } from '@sponcer/contracts';
 import Public from '../../layouts/Public.astro';
 import { ApiError, call } from '../../lib/api';
 import { Chip } from '../../components/ui/Chip';
@@ -53,7 +54,7 @@ const description = card
           <p>
             {busy ? 'Hay muchas visitas en este momento. Vuelve a intentarlo en un minuto.' : `@${handle} no publicó su media kit o no existe.`}
           </p>
-          <a class="btn" href="/">Ir a Sponcer</a>
+          <a class="btn" href="/">Ir a {BRAND.name}</a>
         </section>
       </div>
     ) : (
@@ -100,7 +101,7 @@ const description = card
           </dl>
           <p class="small muted">
             Datos públicos de Instagram al {formatDate(kit.ingested.fetchedAt)}; nichos y servicios los declara el
-            influencer en Sponcer.
+            influencer en {BRAND.name}.
           </p>
         </section>
 
@@ -123,7 +124,7 @@ const description = card
         </section>
 
         <p class="kit-cta">
-          <a class="btn" href={`/perfil/${card.handle}`}>Contactar en Sponcer</a>
+          <a class="btn" href={`/perfil/${card.handle}`}>Contactar en {BRAND.name}</a>
         </p>
       </article>
     )

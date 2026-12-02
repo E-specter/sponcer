@@ -85,14 +85,25 @@ export const makeAdminRefreshProfile =
     reader: ProfileReader;
     ingester: OnDemandIngester;
     assembler: ProfileAssembler;
+    bus: EventBus;
   }): AdminRefreshProfile =>
   async (adminEmail, profileId) => {
     const profile = await d.reader.findById(profileId);
     if (!profile) return notFound();
     if (isRemoved(profile)) return err(new DomainError('FORBIDDEN', 'Ficha retirada'));
     // `ProfileIngested` (publicado por ingestion) dispara la reclasificación.
-    const ingested = await d.ingester.ingest(profile.handle, { force: true });
+    // Una pública no profesional (ficha aprobada por revisión manual, ADR-011) se guarda y reclasifica igual.
+    const ingested = await d.ingester.ingest(profile.handle, {
+      force: true,
+      reviewNonProfessional: true,
+    });
     if (!ingested.ok) return ingested;
+    if (ingested.value.review) {
+      if (!d.ingester.storeSnapshot)
+        return err(new DomainError('UPSTREAM_ERROR', 'La ingesta no está disponible'));
+      const { snapshotId } = await d.ingester.storeSnapshot(ingested.value.review);
+      d.bus.publish({ type: 'ProfileIngested', igHandle: profile.handle, snapshotId });
+    }
     audit(adminEmail, 'refresh-profile', profile.handle);
     return ok(await d.assembler.detail(profile, null));
   };

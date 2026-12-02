@@ -1,4 +1,5 @@
 ---
+import { BRAND } from '@sponcer/contracts';
 import Public from '../layouts/Public.astro';
 
 export const prerender = true;
@@ -10,7 +11,7 @@ export const prerender = true;
   <section class="stack">
     <h2>El servicio</h2>
     <p>
-      Sponcer facilita el contacto entre marcas e influencers. No es parte de los acuerdos que ustedes
+      {BRAND.name} facilita el contacto entre marcas e influencers. No es parte de los acuerdos que ustedes
       celebren ni procesa pagos.
     </p>
     <h2>Tu cuenta</h2>

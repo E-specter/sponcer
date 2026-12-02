@@ -97,8 +97,8 @@ describe.skipIf(!hasSupabase)('F6 · altas manuales y administradores (Supabase 
     await sb.from('profiles').delete().like('ig_handle', `zz.${tag}.%`);
     // El bloqueo ARCO lo escribe un manejador asíncrono: puede llegar después del cleanup del mundo.
     await Promise.all(
-      ['ingestion_blocklist', 'ig_snapshots', 'profile_removal_requests'].map((t) =>
-        sb.from(t).delete().like('ig_handle', `zz.${tag}.%`),
+      ['ingestion_blocklist', 'ig_snapshots', 'profile_removal_requests', 'ingestion_reviews'].map(
+        (t) => sb.from(t).delete().like('ig_handle', `zz.${tag}.%`),
       ),
     );
     const users = await sb.auth.admin.listUsers({ perPage: USERS_PAGE });
@@ -390,10 +390,8 @@ describe.skipIf(!hasSupabase)('F6 · altas manuales y administradores (Supabase 
       const first = await add(admin.jwt, handle, 'brand');
       expect(first.status, JSON.stringify(first.body)).toBe(STATUS.OK);
       expect(first.body).toMatchObject({
-        handle,
-        role: 'brand',
-        status: 'unclaimed',
-        isOwner: false,
+        status: 'created',
+        profile: { handle, role: 'brand', status: 'unclaimed', isOwner: false },
       });
       expect(await profileRows(handle)).toEqual([
         expect.objectContaining({ role: 'brand', status: 'unclaimed', owner_user_id: null }),
@@ -421,18 +419,20 @@ describe.skipIf(!hasSupabase)('F6 · altas manuales y administradores (Supabase 
       expect(res).toEqual(handles.map(() => STATUS.OK));
     });
 
-    it('cuenta privada o no profesional: 403 y no se crea ficha', async () => {
+    it('cuenta privada: 403 y no se crea ficha; pública no profesional: in_review (ADR-011), sin ficha ni duplicar la pendiente', async () => {
       const personal = handleOf('personal');
       const priv = handleOf('privada');
       await seedSnapshot(personal, { isBusiness: false });
       await seedSnapshot(priv, { isPrivate: true });
-      await Promise.all(
-        [personal, priv].map(async (h) => {
-          const res = await add(admin.jwt, h);
-          expect([res.status, res.body.error.code]).toEqual([STATUS.FORBIDDEN, 'FORBIDDEN']);
-          expect(await profileRows(h)).toEqual([]);
-        }),
-      );
+      const res = await add(admin.jwt, priv);
+      expect([res.status, res.body.error.code]).toEqual([STATUS.FORBIDDEN, 'FORBIDDEN']);
+      expect(await profileRows(priv)).toEqual([]);
+      const review = await add(admin.jwt, personal);
+      expect(review.body).toMatchObject({ status: 'in_review', handle: personal });
+      expect((await add(admin.jwt, personal, 'brand')).body.reviewId).toBe(review.body.reviewId);
+      expect(await profileRows(personal)).toEqual([]);
+      const rows = await sb.from('ingestion_reviews').select('status').eq('ig_handle', personal);
+      expect(rows.data).toEqual([{ status: 'pending' }]);
     });
 
     it('handle en la lista de exclusión ARCO: 403 aunque haya snapshot fresco, y no se crea ficha', async () => {

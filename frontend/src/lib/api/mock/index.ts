@@ -1,4 +1,5 @@
 import {
+  BRAND,
   CLAIM_TTL_MINUTES,
   QUOTE_TRANSITIONS,
   QUOTE_TRANSITION_ACTOR,
@@ -9,6 +10,7 @@ import {
   type QuoteRecord,
   type VisibilityItem,
   type RemovalRequestItem,
+  type ReviewItem,
   type VerifyClaimResult,
 } from '@sponcer/contracts';
 import { demoUser, fixtureUsers, type FixtureProfile } from '@sponcer/contracts/fixtures';
@@ -30,6 +32,7 @@ import {
   scoreFor,
   state,
   type MockRemoval,
+  reviewSnapshot,
   toCard,
   toDetail,
   toSummary,
@@ -46,7 +49,7 @@ const SYNTHETIC_POSTS = 40;
 const FIRST_ATTEMPT = 1;
 
 const randomCode = (): string =>
-  `sponcer-${Array.from({ length: CODE_LENGTH }, () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]).join('')}`;
+  `${BRAND.claimPrefix}-${Array.from({ length: CODE_LENGTH }, () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]).join('')}`;
 
 /** Marcas diacríticas combinadas (acentos) tras normalizar a NFD: "á" -> "a". */
 // Acepta el acento combinado de "á" en NFD; rechaza "a" sin acento.
@@ -171,7 +174,7 @@ const handlers: Handlers = {
     return {
       userId,
       email: isMockNewUser(userId)
-        ? `nuevo-${userId.slice(-12)}@sponcer.local`
+        ? `nuevo-${userId.slice(-12)}@${BRAND.demoDomain}`
         : (fixtureUsers.find((u) => u.id === userId)?.email ?? ''),
       account: accountOf(userId),
       // Mock: el usuario demo es administrador.
@@ -329,6 +332,24 @@ const handlers: Handlers = {
   adminAddProfile: ({ userId, body }) => {
     requireAdmin(userId);
     if (findByHandle(body.handle)) return fail('CONFLICT', 'Esa ficha ya existe');
+    // Mock: los handles que contienen "personal" simulan una cuenta pública no profesional.
+    if (body.handle.includes('personal')) {
+      const review: ReviewItem = {
+        id: crypto.randomUUID(),
+        handle: body.handle,
+        role: body.role,
+        reason: 'not_professional',
+        status: 'pending',
+        snapshot: reviewSnapshot(body.handle, body.handle, SYNTHETIC_FOLLOWERS),
+        requestedBy: `demo@${BRAND.demoDomain}`,
+        decidedBy: null,
+        createdAt: nowIso(),
+        decidedAt: null,
+      };
+      state().reviews.unshift(review);
+      state().ingestions += 1;
+      return { status: 'in_review' as const, reviewId: review.id, handle: review.handle };
+    }
     const profile: FixtureProfile = {
       id: crypto.randomUUID(),
       role: body.role,
@@ -356,7 +377,7 @@ const handlers: Handlers = {
     };
     state().profiles.push(profile);
     state().ingestions += 1;
-    return toDetail(profile, userId);
+    return { status: 'created' as const, profile: toDetail(profile, userId) };
   },
 
   adminListProfiles: ({ userId, query }) => {
@@ -418,6 +439,41 @@ const handlers: Handlers = {
     profile.status = 'verified';
     if (!state().simulated.includes(profile.id)) state().simulated.push(profile.id);
     return toSummary(profile);
+  },
+
+  adminListReviews: ({ userId, query }) => {
+    requireAdmin(userId);
+    const items = state()
+      .reviews.filter((r) => r.status === query.status)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return paginate(items, query.cursor, query.limit);
+  },
+
+  adminDecideReview: ({ userId, params, body }) => {
+    requireAdmin(userId);
+    const review = state().reviews.find((r) => r.id === params.reviewId);
+    if (!review) return fail('NOT_FOUND', 'Revisión no encontrada');
+    if (review.status !== 'pending') return fail('CONFLICT', 'La cuenta ya fue revisada');
+    const admin = fixtureUsers.find((u) => u.id === userId)?.email ?? `demo@${BRAND.demoDomain}`;
+    review.decidedBy = admin;
+    review.decidedAt = nowIso();
+    if (body.decision === 'reject') {
+      review.status = 'rejected';
+      return { review, profile: null };
+    }
+    review.status = 'approved';
+    review.role = body.role;
+    const profile: FixtureProfile = {
+      id: crypto.randomUUID(),
+      role: body.role,
+      status: 'unclaimed',
+      ownerUserId: null,
+      snapshot: structuredClone(review.snapshot),
+      declared: null,
+      services: [],
+    };
+    state().profiles.push(profile);
+    return { review, profile: toSummary(profile) };
   },
 
   adminApifyUsage: ({ userId }) => {

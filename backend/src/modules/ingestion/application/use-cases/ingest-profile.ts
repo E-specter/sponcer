@@ -22,7 +22,11 @@ export const makeIngestProfile =
     const handle = normalizeHandle(rawHandle);
     if (!handle.ok) return handle;
     if (await d.blocklist.isBlocked(handle.value)) {
-      return err(new DomainError('FORBIDDEN', 'Perfil excluido a pedido del titular'));
+      return err(
+        new DomainError('FORBIDDEN', 'Perfil excluido a pedido del titular', {
+          reason: 'blocked',
+        }),
+      );
     }
     const stored = await d.snapshots.latestByHandle(handle.value);
     const cached =
@@ -30,8 +34,16 @@ export const makeIngestProfile =
     const fetched = cached ? ok(cached.snapshot) : await d.source.fetchProfile(handle.value);
     if (!fetched.ok) return fetched;
     // RF-01 / RNF-05: solo cuentas profesionales y públicas; las demás ni se guardan.
+    // ADR-011: con `reviewNonProfessional`, una pública no profesional se devuelve sin guardar para la revisión manual.
+    if (opts?.reviewNonProfessional && !fetched.value.isPrivate && !fetched.value.isBusiness) {
+      return ok({ snapshotId: '', snapshot: fetched.value, cached: false, needsReview: true });
+    }
     if (fetched.value.isPrivate || !fetched.value.isBusiness) {
-      return err(new DomainError('FORBIDDEN', 'Solo se ingieren cuentas públicas y profesionales'));
+      return err(
+        new DomainError('FORBIDDEN', 'Solo se ingieren cuentas públicas y profesionales', {
+          reason: fetched.value.isPrivate ? 'private' : 'not_professional',
+        }),
+      );
     }
     if (cached) return ok({ snapshotId: cached.id, snapshot: cached.snapshot, cached: true });
     // La foto del origen caduca: se copia a Storage y el snapshot guarda la URL propia (o null si falla).

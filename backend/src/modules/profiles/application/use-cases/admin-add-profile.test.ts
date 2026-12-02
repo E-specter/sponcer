@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { fixtureProfiles } from '@sponcer/contracts/fixtures';
 import { DomainError } from '../../../../shared/errors';
 import { createEventBus } from '../../../../shared/events/event-bus';
 import { err, ok } from '../../../../shared/result';
@@ -18,6 +19,7 @@ const setup = (ingest: OnDemandIngester['ingest']) => {
     profiles: a.profiles,
     writer: a.profiles,
     ingester: { ingest },
+    reviews: a.reviews,
     bus,
     assembler: createProfileAssembler({
       snapshots: a.snapshots,
@@ -33,7 +35,10 @@ describe('adminAddProfile', () => {
   it('crea la ficha sin dueno con el rol pedido y publica ProfileIngested', async () => {
     const { a, add, events } = setup(async () => ok({ snapshotId: 's' }));
     const r = await add('admin@x.pe', NEW, 'brand');
-    expect(r.ok && r.value).toMatchObject({ handle: NEW, role: 'brand', status: 'unclaimed' });
+    expect(r.ok && r.value).toMatchObject({
+      status: 'created',
+      profile: { handle: NEW, role: 'brand', status: 'unclaimed' },
+    });
     expect(await a.profiles.findByHandle(NEW)).toMatchObject({ ownerUserId: null, role: 'brand' });
     expect(events).toEqual([NEW]);
   });
@@ -63,5 +68,20 @@ describe('adminAddProfile', () => {
     const r = await add('a@x.pe', NEW, 'creator');
     expect(!r.ok && r.error.code).toBe('FORBIDDEN');
     expect(await a.profiles.findByHandle(NEW)).toBeNull();
+  });
+
+  it('pública no profesional: queda en revisión (una sola pendiente por handle) y no crea ficha', async () => {
+    const snapshot = { ...fixtureProfiles[0]!.snapshot, handle: NEW, isBusiness: false };
+    const { a, add, events } = setup(async () => ok({ snapshotId: '', review: snapshot }));
+    const first = await add('a@x.pe', NEW, 'brand');
+    const again = await add('b@x.pe', NEW, 'creator');
+    expect(first.ok && first.value).toMatchObject({ status: 'in_review', handle: NEW });
+    expect(again.ok && again.value).toEqual(first.ok && first.value);
+    expect(await a.profiles.findByHandle(NEW)).toBeNull();
+    expect(await a.reviews.findPendingByHandle(NEW)).toMatchObject({
+      role: 'brand',
+      requestedBy: 'a@x.pe',
+    });
+    expect(events).toEqual([]);
   });
 });
