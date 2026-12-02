@@ -100,8 +100,8 @@ export const renderTemplates = (brand: { name: string }): Record<string, string>
 /** Reescribe `sender_name` y los `subject` de las plantillas; el resto del archivo queda intacto. */
 export function applyConfig(config: string, brand: { name: string }): string {
   const copy = COPY(brand.name);
-  // Coincide: `"sender_name": "Sponcer"` (cambia el valor). No coincide: `// "sender_name": "Admin"` (comentado).
-  // Probar: https://regex101.com/?regex=%28%22sender_name%22%3A%5Cs*%29%22%5B%5E%22%5D*%22&testString=%22sender_name%22%3A+%22Sponcer%22&flavor=javascript
+  // Coincide: `"sender_name": "Boostup"` (cambia el valor). No coincide: `// "sender_name": "Admin"` (comentado).
+  // Probar: https://regex101.com/?regex=%28%22sender_name%22%3A%5Cs*%29%22%5B%5E%22%5D*%22&testString=%22sender_name%22%3A+%22Boostup%22&flavor=javascript
   const SENDER = /^(\s*"sender_name":\s*)"[^"]*"/m;
   const named = config.replace(SENDER, `$1${JSON.stringify(brand.name)}`);
   const subjectOf = (kind: Kind) => {

@@ -27,5 +27,5 @@ Dueños: `dev-backend` (Mariana) y `dev-data` para las migraciones de sus slices
 - Migraciones: `db/supabase/migrations/<timestamp>_<slice>_<descripcion>.sql`.
 - RLS activado en todas las tablas; solo `notifications` y `messages` tienen política de lectura para `authenticated`. Todo lo demás se accede con `service_role` desde el backend.
 - Realtime publica `notifications` y `messages`.
-- Usuarios del seed (`*@sponcer.local`) tienen identidad `email`: el enlace mágico con ese correo entra con el mismo id que los fixtures.
+- Usuarios del seed (`*@boostup.local`) tienen identidad `email`: el enlace mágico con ese correo entra con el mismo id que los fixtures.
 - `quotes.service_id` es `on delete restrict`: el backend no debe borrar servicios con cotizaciones (actualizar en lugar de reemplazar).

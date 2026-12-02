@@ -64,7 +64,7 @@ test('E2E-04: marca completa necesidades y su feed sale ordenado y filtrado', as
   await expect(first.locator('.pcard-bio')).not.toBeEmpty();
   const source = (await first.locator('.pcard-source').textContent()) ?? '';
   expect(
-    source.startsWith('Bio compartida · Instagram · @') || source === 'Declarado en Sponcer',
+    source.startsWith('Bio compartida · Instagram · @') || source === 'Declarado en Boostup',
   ).toBe(true);
 
   // El motivo del match (los 2 componentes que más pesan: nichos, contenido, presupuesto o interacción) acompaña a la tarjeta.

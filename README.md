@@ -1,6 +1,6 @@
-# Sponcer
+# Boostup
 
-**Sponcer** conecta a empresas con influencers de Instagram. Cada perfil se arma a partir de sus datos públicos de Instagram y de lo que declara en la plataforma, se clasifica por nicho y se recomienda a la contraparte compatible. Desde ahí se puede marcar interés, hacer match, conversar, cotizar por campañas y ver quién se interesa en ti.
+**Boostup** conecta a empresas con influencers de Instagram. Cada perfil se arma a partir de sus datos públicos de Instagram y de lo que declara en la plataforma, se clasifica por nicho y se recomienda a la contraparte compatible. Desde ahí se puede marcar interés, hacer match, conversar, cotizar por campañas y ver quién se interesa en ti.
 
 > Proyecto académico desarrollado en una semana intensiva (25-nov al 2-dic de 2026). Versión actual: [v1.4.0](https://github.com/E-specter/sponcer/releases/latest).
 
@@ -74,7 +74,7 @@ npm run demo:accounts   # contraseña de las cuentas demo
 npm run demo:tunnel     # imprime la URL pública; DEMO_FRONTEND_PORT=4322 si el 4321 está ocupado
 ```
 
-Cuentas demo (botón "Entrar con una cuenta demo"): `demo@sponcer.local` (Empresa con dos marcas) y `demo-influencer@sponcer.local` (Influencer), más `usuario1@` a `usuario4@`.
+Cuentas demo (botón "Entrar con una cuenta demo"): `demo@boostup.local` (Empresa con dos marcas) y `demo-influencer@boostup.local` (Influencer), más `usuario1@` a `usuario4@`.
 
 ## Calidad
 

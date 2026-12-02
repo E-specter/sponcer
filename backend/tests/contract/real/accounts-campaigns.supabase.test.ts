@@ -16,7 +16,7 @@ const consent = {
   consentVersion: CONSENT_VERSION,
 } as const;
 // RUC con dígito verificador válido y cuerpo aleatorio por corrida. NUNCA el RUC de un usuario sembrado
-// (20100070970 es el de demo@sponcer.local): el `delete` de limpieza de más abajo le borraba la empresa y la
+// (20100070970 es el de demo@boostup.local): el `delete` de limpieza de más abajo le borraba la empresa y la
 // cuenta demo quedaba con 500 en /me (auditoría F7).
 const RUC_WEIGHTS = '5432765432';
 const RUC_SPAN = 90_000_000;

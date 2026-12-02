@@ -20,7 +20,7 @@ import {
  * Panel de exclusiones (Ley 29733): solo administradores (`ADMIN_EMAILS`); aplicar retira la ficha y bloquea el handle,
  * rechazar la mantiene; un pedido se revisa una sola vez.
  */
-const ADMIN_ENV = { ADMIN_EMAILS: ` ${demoUser.email.toUpperCase()} , otro.admin@sponcer.local ` };
+const ADMIN_ENV = { ADMIN_EMAILS: ` ${demoUser.email.toUpperCase()} , otro.admin@boostup.local ` };
 const OVER = 1;
 const PAGE = 2;
 const SEVERAL = 5;

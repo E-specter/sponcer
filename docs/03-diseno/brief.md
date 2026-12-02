@@ -6,7 +6,7 @@ ultima_actualizacion: 2026-11-25
 
 # Brief de diseño
 
-**Fuente:** Figma `Sponcer` (archivo `F1mqjeQdZaly5bc20gNJng`), extraído con el MCP de Figma el 2026-11-25.
+**Fuente:** Figma `Boostup` (archivo `F1mqjeQdZaly5bc20gNJng`), extraído con el MCP de Figma el 2026-11-25.
 
 | Página de Figma | Peso | Qué aporta |
 |---|---|---|
@@ -23,7 +23,7 @@ Capturas de referencia: [referencias/](referencias/). Assets descargados: [asset
 Principios de marca:
 
 1. **Personas antes que métricas.** La ficha empieza por quién es la persona o la marca: nombre, nicho, bio. Las cifras (seguidores, engagement, tier) existen (RF-06), pero van en una fila secundaria, nunca como protagonista.
-2. **Contexto antes que volumen.** Cada dato muestra su **procedencia**: si viene de Instagram (ingerido) o si se declaró en Sponcer. "La fuente acompaña al dato." Esto se alinea con RF-06 (ingerido de solo lectura frente a declarado editable) y con RNF-05.
+2. **Contexto antes que volumen.** Cada dato muestra su **procedencia**: si viene de Instagram (ingerido) o si se declaró en Boostup. "La fuente acompaña al dato." Esto se alinea con RF-06 (ingerido de solo lectura frente a declarado editable) y con RNF-05.
 3. **El control siempre en tus manos.** Aparecen consentimiento, privacidad y vinculación explícitos. Los avisos de privacidad tienen un componente propio.
 
 ## Color con intención
@@ -60,17 +60,17 @@ Principios de marca:
 - **Errores:** dicen qué pasó y qué conserva el usuario ("Tu selección sigue guardada"), con "Reintentar".
 - **Carga:** esqueletos que reservan el espacio, sin saltos ni movimiento innecesario.
 
-## Mapeo del lenguaje de la Demo a las pantallas de Sponcer
+## Mapeo del lenguaje de la Demo a las pantallas de Boostup
 
-| En Figma (Demo / Pitch) | En Sponcer |
+| En Figma (Demo / Pitch) | En Boostup |
 |---|---|
 | "Conectar" | **"Me interesa"**: crea el match por interés mutuo (RF-10) |
 | "Ver perfil" | "Ver perfil" → `/perfil/[handle]` |
 | Pestañas "Descubrir / Mis conexiones / Solicitudes" | **Descubrir · Matches · Cotizaciones · Mensajes** |
 | Navegación contextual "Tu espacio" | Panel: **Para ti (feed) · Matches · Cotizaciones · Mis perfiles · Privacidad** |
 | Tarjeta de persona | `ProfileCard` de creador o de marca |
-| "Intereses declarados en Sponcer" | **Nichos** declarados o clasificados (chips), con su procedencia |
-| "Compartís fotografía y diseño · Sponcer" (línea violeta) | **Motivo del match**: los `reasons` del feed ("Nichos en común: moda, belleza") |
+| "Intereses declarados en Boostup" | **Nichos** declarados o clasificados (chips), con su procedencia |
+| "Compartís fotografía y diseño · Boostup" (línea violeta) | **Motivo del match**: los `reasons` del feed ("Nichos en común: moda, belleza") |
 | "Bio compartida · Instagram · @handle" | Línea de procedencia del dato ingerido |
 | "Tus fuentes, tu control" | Panel de verificación: reclamo por código en bio (RF-02) y aviso de privacidad |
 | "Solicitud de conexión" (Aceptar / Ahora no) | Interés recibido o cotización recibida, con acciones de la máquina de estados |
@@ -89,7 +89,7 @@ Principios de marca:
 2. **App en escritorio** (a partir de la Demo):
    - cabecera de 88 px en blanco con borde inferior: logo + etiqueta de estado, pestañas centrales y cuenta (nombre + perfil activo + avatar de iniciales en tinta);
    - tres columnas sobre papel: navegación contextual de 176 px / contenido de hasta 836 px / panel contextual de 300 px;
-   - el panel contextual muestra el perfil activo en una tarjeta **tinta** con "En Sponcer" (declarado) y "Desde Instagram" (ingerido), luego "Tus fuentes, tu control" y las novedades (notificaciones).
+   - el panel contextual muestra el perfil activo en una tarjeta **tinta** con "En Boostup" (declarado) y "Desde Instagram" (ingerido), luego "Tus fuentes, tu control" y las novedades (notificaciones).
 3. **App en móvil:** cabecera de 68 px y **barra inferior** con 4 destinos con icono y etiqueta: Descubrir, Matches, Cotizaciones, Panel. El contenido va en una columna con márgenes de 20 px.
 4. **Descubrir:**
    - antetítulo + titular "Tu próximo punto en común." + descripción;

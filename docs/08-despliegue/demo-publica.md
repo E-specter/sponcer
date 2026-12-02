@@ -11,7 +11,7 @@ Decisión y riesgos: [ADR-007](../02-arquitectura/adr/ADR-007-demo-publica.md). 
 ## Pasos
 
 1. En `backend/.env` añade `DEMO_PASSWORD=<contraseña>` (mínimo 6 caracteres; no se versiona). Sin ella `demo:accounts` sale con error.
-2. `npm run demo:accounts -w backend`: fija esa contraseña a los usuarios `*@sponcer.local` existentes (no crea usuarios; idempotente) y lista los actualizados.
+2. `npm run demo:accounts -w backend`: fija esa contraseña a los usuarios `*@boostup.local` existentes (no crea usuarios; idempotente) y lista los actualizados.
 3. `npm run demo:tunnel -w backend`: abre dos quick tunnels (`cloudflared@0.7.3` vía `npx`, sin cuenta), recompila el frontend con `PUBLIC_SUPABASE_URL` del túnel y `PUBLIC_DEMO_LOGIN=true` (solo variables de proceso; `frontend/.env` no se toca), arranca backend (si no corre) y frontend, comprueba `/`, `/login` y `/auth/v1/health` a través de los túneles e imprime la URL a compartir.
 4. Comparte la URL del frontend. Los visitantes entran con "Entrar con una cuenta demo".
 

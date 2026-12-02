@@ -98,7 +98,7 @@ describe('admin: gestión de activos (F9)', () => {
       (await request(app).post(url(OWNED)).send({ email: demoUser.email }).set(ADMIN)).status,
     ).toBe(CONFLICT);
     expect(
-      (await request(app).post(url(NO_OWNER)).send({ email: 'nadie@sponcer.local' }).set(ADMIN))
+      (await request(app).post(url(NO_OWNER)).send({ email: 'nadie@boostup.local' }).set(ADMIN))
         .status,
     ).toBe(NOT_FOUND);
     const done = await request(app).post(url(NO_OWNER)).send({ email: demoUser.email }).set(ADMIN);

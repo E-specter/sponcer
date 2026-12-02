@@ -1,6 +1,6 @@
 ---
 name: audit
-description: Verificador independiente de Sponcer. Escribe tests de contrato de puertos, integración HTTP, RLS y E2E (Playwright); revisa código, seguridad, contratos y reglas de dependencia (dependency-cruiser); emite reportes. Úsalo después de que un dev termina una tarea y antes de cambiar un mock por la implementación real.
+description: Verificador independiente de Boostup. Escribe tests de contrato de puertos, integración HTTP, RLS y E2E (Playwright); revisa código, seguridad, contratos y reglas de dependencia (dependency-cruiser); emite reportes. Úsalo después de que un dev termina una tarea y antes de cambiar un mock por la implementación real.
 model: sonnet
 effort: high
 tools: Read, Write, Edit, Glob, Grep, Bash, PowerShell

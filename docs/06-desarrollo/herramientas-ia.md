@@ -12,7 +12,7 @@ Las definiciones están en `.claude/agents/` (versionado, excepción en `.gitign
 
 ## Skills (origen verificado el 2026-11-25)
 
-| Skill | Origen | Uso en Sponcer |
+| Skill | Origen | Uso en Boostup |
 |---|---|---|
 | superpowers | Marketplace oficial `anthropics/claude-plugins-official` | Procesos: TDD, debugging, planes |
 | find-skills | Skill sincronizada (no figura como plugin; origen sin verificar) | Buscar skills; solo se instalan las de fuentes confiables |
@@ -22,7 +22,7 @@ Las definiciones están en `.claude/agents/` (versionado, excepción en `.gitign
 | modern-web-guidance | Skill sincronizada (se atribuye a Chrome; origen sin verificar) | Buenas prácticas web actuales |
 | **ponytail** | Terceros, GitHub `DietrichGebert/ponytail` v5.3.2 | Cambios mínimos; confirmado por Eduard |
 
-**No se usan en Sponcer:** `coordinador-multiagente` y `actualizar-requerimientos-rf`, porque imponen otra estructura de `docs/` y pertenecen a otro proyecto.
+**No se usan en Boostup:** `coordinador-multiagente` y `actualizar-requerimientos-rf`, porque imponen otra estructura de `docs/` y pertenecen a otro proyecto.
 
 ## MCP
 

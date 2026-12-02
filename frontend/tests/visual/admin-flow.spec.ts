@@ -25,7 +25,7 @@ test('admin: agrega una ficha, rechaza un duplicado, invita y gestiona administr
   await page.getByLabel('Correo electrónico').fill('nadie@correo.com');
   await page.getByRole('button', { name: 'Enviar invitación' }).click();
   await expect(page.getByText('Invitación enviada a nadie@correo.com.')).toBeVisible();
-  await page.getByLabel('Correo electrónico').fill('usuario1@sponcer.local');
+  await page.getByLabel('Correo electrónico').fill('usuario1@boostup.local');
   await page.getByRole('button', { name: 'Enviar invitación' }).click();
   await expect(page.getByText('ya tiene cuenta')).toBeVisible();
 

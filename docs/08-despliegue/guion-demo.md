@@ -28,17 +28,17 @@ Recorrido para la presentación del 2-dic. Cada paso dice qué cuenta usar, qué
 
 Con `ADAPTER_INGESTION=real` en `backend/.env` (ADR-010):
 
-1. Entrar como `admin@sponcer.test` (enlace mágico desde Mailpit, en la PC) y abrir **Administración › Activos** (`/admin/perfiles`).
+1. Entrar como `admin@boostup.test` (enlace mágico desde Mailpit, en la PC) y abrir **Administración › Activos** (`/admin/perfiles`).
 2. **Retirar todos los ficticios** (borra también las campañas, cotizaciones y chats de demo).
 3. **Carga masiva:** pegar los @handles reales, uno por línea, con su rol (`@handle, marca` o `@handle, influencer`). Revisar el motivo de los rechazados.
 4. **Asignar** (simulación) 2 marcas a las cuentas Empresa y 2 influencers a las cuentas Influencer:
 
 | Cuenta demo | Tipo | Asignar |
 |---|---|---|
-| `demo@sponcer.local` | Empresa | 1 marca real |
-| `usuario2@sponcer.local` | Empresa | 1 marca real |
-| `demo-influencer@sponcer.local` | Influencer | 1 influencer real |
-| `usuario1@sponcer.local` | Influencer | 1 influencer real |
+| `demo@boostup.local` | Empresa | 1 marca real |
+| `usuario2@boostup.local` | Empresa | 1 marca real |
+| `demo-influencer@boostup.local` | Influencer | 1 influencer real |
+| `usuario1@boostup.local` | Influencer | 1 influencer real |
 
 Toda asignación muestra "Simulación de demo · no verificado por el titular". Las campañas, cotizaciones y chats se crean en vivo durante la demo.
 
@@ -46,20 +46,20 @@ Toda asignación muestra "Simulación de demo · no verificado por el titular". 
 
 | # | Cuenta | Qué mostrar | Qué decir |
 |---|---|---|---|
-| 1 | — | Portada | "Sponcer conecta empresas con influencers de Instagram usando sus datos públicos y un matching explicable." |
+| 1 | — | Portada | "Boostup conecta empresas con influencers de Instagram usando sus datos públicos y un matching explicable." |
 | 2 | Usuario nuevo (opcional) | `/registro`: tipo Empresa, RUC con validación en vivo, consentimiento | "La empresa puede ser persona natural o jurídica; validamos el RUC con el dígito verificador de SUNAT y guardamos el consentimiento (Ley 29733)." |
 | 3 | `demo@` (Empresa Andina) | Selector de marcas: @andina.snacks.demo y @rumbo.viajes.demo | "Una empresa administra varias marcas; cada una tiene sus propios matches, cotizaciones y campañas." |
 | 4 | `demo@` y `demo-influencer@` | **Descubrir**: tarjetas ordenadas por compatibilidad, motivo del match, filtros; como influencer, la ficha real de @interbank (datos públicos de Instagram) | "El orden sale de la clasificación por nicho con embeddings y de la similitud con la marca, no de un listado manual." |
 | 5 | `demo@` | **Campañas → Verano 2027**: avance, cotizaciones en 5 estados, una propuesta abierta | "Las campañas agrupan cotizaciones; aquí se ve el estado de cada una y el monto comprometido." |
-| 6 | `demo@` | En la campaña: **Sugeridos** y **Cotizar a varios** (elegir 2, uno con servicio y otro como propuesta abierta) | "Sponcer sugiere influencers según los objetivos de la campaña y permite cotizar a varios a la vez, sin necesidad de match." |
+| 6 | `demo@` | En la campaña: **Sugeridos** y **Cotizar a varios** (elegir 2, uno con servicio y otro como propuesta abierta) | "Boostup sugiere influencers según los objetivos de la campaña y permite cotizar a varios a la vez, sin necesidad de match." |
 | 7 | `demo@` | **Métricas de campañas**: presupuesto vs. comprometido, tasa de aceptación, alcance estimado | "La empresa mide cada campaña: cuánto comprometió, cuántos aceptaron y a cuántos seguidores llega." |
 | 8 | `demo-influencer@` (@sofi) | **Visibilidad**: interesados sin match y visitas de 7 y 30 días; notificaciones sin leer | "Como en LinkedIn, el influencer ve qué marcas se interesaron o visitaron su perfil, aunque no haya match." |
 | 9 | `demo-influencer@` | **Cotizaciones**: la de @rumbo.viajes.demo; aceptar o negociar | "El influencer responde desde su panel; cada cambio de estado notifica a la otra parte." |
 | 10 | `demo-influencer@` | **Chat** con @rumbo.viajes.demo (en la otra ventana, responder como `demo@`) | "El chat entre partes con match llega en tiempo real." |
-| 11 | `demo-influencer@` | **Media kit** de @sofi publicado: abrir `/mediakit/sofi.moda.demo` en una ventana sin sesión | "El influencer puede compartir su media kit fuera de Sponcer; solo con datos públicos y lo que él declaró." |
+| 11 | `demo-influencer@` | **Media kit** de @sofi publicado: abrir `/mediakit/sofi.moda.demo` en una ventana sin sesión | "El influencer puede compartir su media kit fuera de Boostup; solo con datos públicos y lo que él declaró." |
 | 12 | — | GitHub: README, releases, PR con CI y reportes de auditoría | "Trabajamos por fases con auditoría independiente, CI y ramas protegidas; cada release está documentada." |
 
-Si sobra tiempo: `/admin` con `admin@sponcer.test` (enlace mágico desde Mailpit, solo desde la PC) para mostrar exclusiones ARCO, invitaciones y administradores.
+Si sobra tiempo: `/admin` con `admin@boostup.test` (enlace mágico desde Mailpit, solo desde la PC) para mostrar exclusiones ARCO, invitaciones y administradores.
 
 ## Plan B
 

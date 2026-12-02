@@ -6,7 +6,7 @@ ultima_actualizacion: 2026-11-25
 
 # Auditoría F6: usuarios reales y altas manuales (ADR-008)
 
-Rama `feat/f6-usuarios-reales` (commits `5c9fc98..bff34d9`). Sin commits ni `npm install`. Stack: Supabase local (5552x), backend real en :3100 (`ADMIN_EMAILS=admin@sponcer.test,e2e-admin@e2e.sponcer.local`, `ADAPTER_INGESTION=mock`), frontend compilado (`astro build` + `node dist/server/entry.mjs`) con `PUBLIC_API_MODE=http` y `PUBLIC_AUTH_MODE=supabase`.
+Rama `feat/f6-usuarios-reales` (commits `5c9fc98..bff34d9`). Sin commits ni `npm install`. Stack: Supabase local (5552x), backend real en :3100 (`ADMIN_EMAILS=admin@boostup.test,e2e-admin@e2e.boostup.local`, `ADAPTER_INGESTION=mock`), frontend compilado (`astro build` + `node dist/server/entry.mjs`) con `PUBLIC_API_MODE=http` y `PUBLIC_AUTH_MODE=supabase`.
 
 ## Resultado: **OBSERVACIONES** (2 hallazgos altos, 2 medios)
 
@@ -57,7 +57,7 @@ Test: `e2e-12` (sin tocar) y `e2e-15` › `test.fail('un usuario normal recibe H
 - **Alta por @handle (real, ingesta con snapshot fresco):** crea ficha `unclaimed` sin dueño con el rol pedido; 409 en duplicado y en carrera de dos altas simultáneas (una fila); sin límite por hora (12 seguidas); 403 y sin ficha para cuentas privadas, no profesionales, handle en lista ARCO y ficha retirada tras aplicar una exclusión; 400 con handle o rol inválido.
 - **Invitación:** `redirect_to` = `APP_URL/auth/callback`; correo nuevo → `sent` y usuario creado; correo con cuenta → `already_registered` sin crear usuarios.
 - **CSRF del BFF:** `POST /bff/adminGrantAdmin` con Origin ajeno (`text/plain` o formulario), `Origin: null`, `Sec-Fetch-Site: cross-site` o sin cabeceras da 403 y no cambia nada; el mismo POST same-origin con JSON funciona. Las cookies son `Lax`+httpOnly. Una petición cross-site con `application/json` no la bloquea el middleware (la frena el preflight CORS del navegador, el BFF no emite CORS; la cookie `Lax` tampoco viajaría).
-- **E2E del flujo real:** magic link por Mailpit para el admin, recorrido de las 4 secciones, nombrar y quitar un admin (con confirmación y efecto inmediato en otra sesión), invitación de un correo ficticio (llega a Mailpit con enlace de verificación `type=invite` y `redirect_to` a `/auth/callback`), alta por @handle con ingesta mock, y 404 (contenido) para un usuario normal y para `usuario1@sponcer.local` en las 4 secciones.
+- **E2E del flujo real:** magic link por Mailpit para el admin, recorrido de las 4 secciones, nombrar y quitar un admin (con confirmación y efecto inmediato en otra sesión), invitación de un correo ficticio (llega a Mailpit con enlace de verificación `type=invite` y `redirect_to` a `/auth/callback`), alta por @handle con ingesta mock, y 404 (contenido) para un usuario normal y para `usuario1@boostup.local` en las 4 secciones.
 - `lint:deps` verde (186 módulos), contratos OK (7), `tsc` de backend, db y `frontend/tests` sin errores.
 
 ## Tests añadidos
@@ -75,7 +75,7 @@ Test: `e2e-12` (sin tocar) y `e2e-15` › `test.fail('un usuario normal recibe H
 
 ```
 backend:  PORT=3100 CORS_ORIGIN=http://localhost:4421 APP_URL=http://localhost:4321 \
-          ADMIN_EMAILS=admin@sponcer.test,e2e-admin@e2e.sponcer.local npx tsx --env-file=.env src/main.ts
+          ADMIN_EMAILS=admin@boostup.test,e2e-admin@e2e.boostup.local npx tsx --env-file=.env src/main.ts
 frontend: PUBLIC_API_URL=http://localhost:3100 PUBLIC_API_MODE=http PUBLIC_AUTH_MODE=supabase npx astro build
           HOST=127.0.0.1 PORT=4421 node dist/server/entry.mjs ; npx playwright test
 ```

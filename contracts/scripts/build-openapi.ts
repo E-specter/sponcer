@@ -57,7 +57,7 @@ const paths = (Object.entries(api) as [string, Endpoint][]).reduce<
 
 const doc = {
   openapi: '3.0.3',
-  info: { title: 'Sponcer core API', version: '0.1.0' },
+  info: { title: 'Boostup core API', version: '0.1.0' },
   components: {
     securitySchemes: { bearer: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' } },
   },

@@ -1,6 +1,6 @@
 ---
 name: dev-frontend
-description: Implementa el frontend de Sponcer (Astro v7 SSR + islas React + TS): páginas, layouts, features por slice, componentes UI, cliente de API mock/http, middleware de sesión y suscripciones Realtime de chat/notificaciones. Úsalo para tareas asignadas por el leader en frontend/.
+description: Implementa el frontend de Boostup (Astro v7 SSR + islas React + TS): páginas, layouts, features por slice, componentes UI, cliente de API mock/http, middleware de sesión y suscripciones Realtime de chat/notificaciones. Úsalo para tareas asignadas por el leader en frontend/.
 model: sonnet
 effort: medium
 tools: Read, Write, Edit, Glob, Grep, Bash, PowerShell, WebFetch

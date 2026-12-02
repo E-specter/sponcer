@@ -4,7 +4,7 @@ estado: vivo
 ultima_actualizacion: 2026-11-25
 ---
 
-# Documentación de Sponcer
+# Documentación de Boostup
 
 Fuente única de verdad del proyecto:
 

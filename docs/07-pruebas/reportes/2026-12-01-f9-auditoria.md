@@ -24,7 +24,7 @@ Rama `feat/f9-datos-reales` (`git diff origin/develop...HEAD`, 50 archivos). Sin
 
 Verificado con HTTP real (JWT de Supabase) contra el backend en :3100:
 
-- Los 6 endpoints (`GET /admin/profiles`, `POST .../refresh`, `.../remove`, `.../remove-fictitious`, `.../assign`, `GET /admin/apify-usage`) responden **401 sin sesión** y **403** a `demo@sponcer.local` (Empresa) y a `demo-influencer@sponcer.local`. Con un administrador responden 200.
+- Los 6 endpoints (`GET /admin/profiles`, `POST .../refresh`, `.../remove`, `.../remove-fictitious`, `.../assign`, `GET /admin/apify-usage`) responden **401 sin sesión** y **403** a `demo@boostup.local` (Empresa) y a `demo-influencer@boostup.local`. Con un administrador responden 200.
 - La autorización está en el borde (`profiles.routes.ts`, función `adminOnly`) y usa `adminEmailOf`: un administrador con el correo sin verificar queda como no administrador.
 - `ownerEmail` solo existe en `AdminProfileRow`, que solo llega por `GET /admin/profiles`. La ficha, el feed, `me` y el media kit no lo traen (probado en el test de integración y en Playwright; el HTML de la ficha no contiene el correo del dueño).
 - Asignación (`makeAdminAssignProfile`): perfil inexistente 404, ya con dueño 409, ficha retirada 403, cuenta sin registro completo 400, correo sin cuenta 404. El rol sale del tipo de cuenta (Empresa a `brand` con su `company_id`; Influencer a `creator`) y, si cambia el rol, lo declarado se pone en `null`. Queda `simulated_claim = true` y `status = verified`. Probado con mock y con la BD real.
@@ -33,7 +33,7 @@ Verificado con HTTP real (JWT de Supabase) contra el backend en :3100:
 
 ### Hallazgo M2 (medio): el media kit público no muestra la etiqueta
 
-`frontend/src/pages/mediakit/[handle].astro` renderiza `kit.card` (que trae `simulatedClaim`) sin mostrar `SIMULATED_LABEL`. El guion de la demo publica el media kit de un Influencer. Si Eduard asigna un creador real a `demo-influencer@` y publica su media kit, queda una página pública, sin sesión, con los datos de una persona real y "Contactar en Sponcer", sin aviso de simulación. Eso contradice el ADR-010 ("siempre en la ficha y en las tarjetas").
+`frontend/src/pages/mediakit/[handle].astro` renderiza `kit.card` (que trae `simulatedClaim`) sin mostrar `SIMULATED_LABEL`. El guion de la demo publica el media kit de un Influencer. Si Eduard asigna un creador real a `demo-influencer@` y publica su media kit, queda una página pública, sin sesión, con los datos de una persona real y "Contactar en Boostup", sin aviso de simulación. Eso contradice el ADR-010 ("siempre en la ficha y en las tarjetas").
 
 Ajuste: en esa página, junto al encabezado, `{card.simulatedClaim && <Tag tone="tinta">{SIMULATED_LABEL}</Tag>}` (mismo patrón que `perfil/[handle].astro`). Escenario de falla: asignar un creador real, activar el interruptor del media kit, abrir `/mediakit/<handle>` sin sesión.
 
@@ -127,6 +127,6 @@ Los dos fallos de Playwright no son de F9:
 
 ## Estado final
 
-BD como estaba al empezar: 31 perfiles, 0 `e2e.`/`aud_f9`/`zz.`, 6 usuarios, 10 notificaciones, 6 cotizaciones, 2 campañas, 0 `simulated_claim`, snapshots 30 `mock` y 1 `apify`. El refresh de @interbank agregó un segundo snapshot; lo borré para dejar la BD igual. Usuario temporal `aud-admin@e2e.sponcer.local` borrado. Procesos :3100 y :4421 detenidos; `frontend/dist-audit` borrado; archivos temporales de tokens borrados.
+BD como estaba al empezar: 31 perfiles, 0 `e2e.`/`aud_f9`/`zz.`, 6 usuarios, 10 notificaciones, 6 cotizaciones, 2 campañas, 0 `simulated_claim`, snapshots 30 `mock` y 1 `apify`. El refresh de @interbank agregó un segundo snapshot; lo borré para dejar la BD igual. Usuario temporal `aud-admin@e2e.boostup.local` borrado. Procesos :3100 y :4421 detenidos; `frontend/dist-audit` borrado; archivos temporales de tokens borrados.
 
 No ejecuté `db/tests` (RLS) ni las suites completas de 3 navegadores. El único uso de Apify fueron las 3 llamadas al actor descritas.

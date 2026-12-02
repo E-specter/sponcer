@@ -1,5 +1,5 @@
 // Cambia el dominio del email de las cuentas demo (auth.users) sin recargar la base. Idempotente.
-// Uso: npm run demo:rename-domain -- --from sponcer.local --to nuevo.local
+// Uso: npm run demo:rename-domain -- --from boostup.local --to nuevo.local
 import { parseArgs } from 'node:util';
 
 const EXIT_ERROR = 1;

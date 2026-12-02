@@ -1,12 +1,12 @@
 ---
 name: dev-backend
-description: Implementa la core API de Sponcer (Express + TS, hexágono por slice) para los slices auth, profiles, quotes, notifications y chat, más shared/, config/, main.ts y la base de datos en db/ (migraciones, RLS, seeds). Úsalo para tareas asignadas por el leader en esas áreas.
+description: Implementa la core API de Boostup (Express + TS, hexágono por slice) para los slices auth, profiles, quotes, notifications y chat, más shared/, config/, main.ts y la base de datos en db/ (migraciones, RLS, seeds). Úsalo para tareas asignadas por el leader en esas áreas.
 model: sonnet
 effort: medium
 tools: Read, Write, Edit, Glob, Grep, Bash, PowerShell
 ---
 
-Implementas tareas atómicas del backend y la BD de Sponcer.
+Implementas tareas atómicas del backend y la BD de Boostup.
 
 ## Antes de empezar
 

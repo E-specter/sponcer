@@ -13,7 +13,7 @@ const OK = 200;
 const FORBIDDEN = 403;
 const NOT_FOUND = 404;
 const CONFLICT = 409;
-const PASSWORD = 'Sponcer-test-1234';
+const PASSWORD = 'Boostup-test-1234';
 const PRICE_PEN = 300;
 const BUDGET_MIN_PEN = 100;
 const BUDGET_MAX_PEN = 5000;
@@ -52,7 +52,7 @@ describe.skipIf(!enabled)('flujo real completo (Supabase local)', () => {
   let brand: Actor;
   let matchId = '';
   const tag = Date.now();
-  const adminEmail = `flow-admin-${randomUUID()}@sponcer.local`;
+  const adminEmail = `flow-admin-${randomUUID()}@boostup.local`;
   let adminJwt = '';
   const adminAuth = () => ({ Authorization: `Bearer ${adminJwt}` });
 
@@ -65,7 +65,7 @@ describe.skipIf(!enabled)('flujo real completo (Supabase local)', () => {
   };
 
   async function newActor(kind: 'creator' | 'brand'): Promise<Actor> {
-    const email = `flow-${kind}-${randomUUID()}@sponcer.local`;
+    const email = `flow-${kind}-${randomUUID()}@boostup.local`;
     const created = await admin.auth.admin.createUser({
       email,
       password: PASSWORD,
@@ -381,7 +381,7 @@ describe.skipIf(!enabled)('flujo real completo (Supabase local)', () => {
       const ask = (handle: string) =>
         request(app)
           .post(`/api/v1/profiles/${handle}/removal-requests`)
-          .send({ email: 'titular@sponcer.local' });
+          .send({ email: 'titular@boostup.local' });
       expect((await ask(victim)).status).toBe(OK);
       expect((await ask(creator.handle)).status).toBe(OK);
       const pending = await request(app).get(`${list}?status=pending&limit=50`).set(adminAuth());

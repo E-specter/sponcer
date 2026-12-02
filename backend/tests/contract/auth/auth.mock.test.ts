@@ -30,9 +30,9 @@ describe('auth · adaptadores mock', () => {
 
   describe('LiveBioReader mock (ADR-002)', () => {
     it('devuelve la bio semilla del fixture con el código pendiente añadido', async () => {
-      const reader = createMockLiveBioReader(new Map([[KNOWN.handle, 'sponcer-ABC234']]));
+      const reader = createMockLiveBioReader(new Map([[KNOWN.handle, 'boostup-ABC234']]));
       const r = await reader.read(KNOWN.handle);
-      expect(r.ok && r.value.biography).toBe(`${KNOWN.biography} sponcer-ABC234`.trim());
+      expect(r.ok && r.value.biography).toBe(`${KNOWN.biography} boostup-ABC234`.trim());
     });
 
     it('un handle fuera de fixtures es una cuenta profesional pública', async () => {

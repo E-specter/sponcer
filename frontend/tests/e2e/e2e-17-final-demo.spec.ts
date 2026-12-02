@@ -31,7 +31,7 @@ test('FIN-1 media kit de @sofi: público sin sesión, sin datos privados; 404 al
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Servicios y tarifas' })).toBeVisible();
   await expect(page.getByText('Seguidores')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Contactar en Sponcer' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Contactar en Boostup' })).toBeVisible();
   const html = await page.content();
   expect(html).not.toMatch(/@sponcer\.local|owner_?user|DEMO_PASSWORD/i);
   // sin sesión: no hay campana, ni menú de empresa ni panel
@@ -47,7 +47,7 @@ test('FIN-1 media kit de @sofi: público sin sesión, sin datos privados; 404 al
 test('FIN-2 demo@ (Empresa): campañas, sugeridos y métricas con datos reales del seed', async ({
   page,
 }) => {
-  await demoLogin(page, 'demo@sponcer.local');
+  await demoLogin(page, 'demo@boostup.local');
   await waitHydrated(page);
   await expect(page.getByRole('article').first()).toBeVisible(); // Descubrir con tarjetas
 
@@ -82,7 +82,7 @@ test('FIN-2 demo@ (Empresa): campañas, sugeridos y métricas con datos reales d
 test('FIN-3 demo-influencer@ (@sofi): visibilidad > 0, notificaciones sin leer, cotización de Rumbo y media kit publicado', async ({
   page,
 }) => {
-  await demoLogin(page, 'demo-influencer@sponcer.local');
+  await demoLogin(page, 'demo-influencer@boostup.local');
   await visit(page, '/visibilidad');
   const summary = page.getByRole('group', { name: 'Resumen' });
   await expect(summary).toBeVisible();

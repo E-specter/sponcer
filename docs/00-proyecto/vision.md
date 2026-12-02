@@ -6,7 +6,7 @@ ultima_actualizacion: 2026-11-25
 
 # Visión y objetivos
 
-**Sponcer** empareja creadores de contenido de Instagram con marcas. Ambos tienen un perfil clasificado a partir de sus datos públicos de Instagram y de datos declarados. La plataforma recomienda contrapartes compatibles en un feed de tarjetas. Las marcas ven creadores y los creadores ven marcas.
+**Boostup** empareja creadores de contenido de Instagram con marcas. Ambos tienen un perfil clasificado a partir de sus datos públicos de Instagram y de datos declarados. La plataforma recomienda contrapartes compatibles en un feed de tarjetas. Las marcas ven creadores y los creadores ven marcas.
 
 ## Objetivos del MVP (entrega: 1 semana desde el 2026-11-25)
 

@@ -8,9 +8,9 @@ import { generateClaimCode } from '../../src/modules/auth/domain/claim';
 const FRONTEND_SRC = join(import.meta.dirname, '..', '..', '..', 'frontend', 'src');
 const DRAWS = 200;
 // Capitalizado y sin el "@sponcer/" de los paquetes: es el nombre visible, no un identificador interno.
-// Acepta "Bienvenido a Sponcer"; rechaza "@sponcer/contracts" y "sponcerMock".
-// Probar: https://regex101.com/?regex=%28%3F%3C%21%40%29%5CbSponcer%5Cb&testString=Bienvenido+a+Sponcer&flavor=javascript
-const VISIBLE_NAME = /(?<!@)\bSponcer\b/;
+// Acepta "Bienvenido a Boostup"; rechaza "@sponcer/contracts" y "sponcerMock".
+// Probar: https://regex101.com/?regex=%28%3F%3C%21%40%29%5CbBoostup%5Cb&testString=Bienvenido+a+Boostup&flavor=javascript
+const VISIBLE_NAME = /(?<!@)\bBoostup\b/;
 const SOURCE_FILE = /\.(astro|tsx?|css|md)$/;
 
 const walk = (dir: string): string[] =>

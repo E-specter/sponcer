@@ -112,7 +112,7 @@ export const ProfileCard = ProfileSummary.extend({
   budgetMaxPen: PricePen.nullable(),
   /** Ciudad declarada (null si no la declaró). */
   city: City.nullable(),
-  /** Bio para la tarjeta: la declarada en Sponcer o, si no hay, la de Instagram; recortada a MAX_CARD_BIO. */
+  /** Bio para la tarjeta: la declarada en Boostup o, si no hay, la de Instagram; recortada a MAX_CARD_BIO. */
   bio: z
     .string()
     .max(MAX_CARD_BIO + 1)
@@ -151,7 +151,7 @@ export type ProfileDetail = z.infer<typeof ProfileDetail>;
 
 /**
  * Media kit público y compartible de un influencer (con su autorización).
- * Solo datos públicos de Instagram más lo que el influencer declaró en Sponcer; sin correo ni documentos.
+ * Solo datos públicos de Instagram más lo que el influencer declaró en Boostup; sin correo ni documentos.
  */
 export const MediaKit = z.object({
   card: ProfileCard,

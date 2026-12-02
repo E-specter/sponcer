@@ -18,13 +18,13 @@ ultima_actualizacion: 2026-11-25
 |---|---|---|
 | OAuth con Instagram Login | No | Requiere app de Meta |
 | **Código temporal en la bio validado por la ingesta** | **Sí** | Usa el mismo adaptador `InstagramSource` (ADR-001) |
-| Código por DM a una cuenta de Sponcer | No | Requiere leer DMs: otra vez API de Meta o automatización frágil |
+| Código por DM a una cuenta de Boostup | No | Requiere leer DMs: otra vez API de Meta o automatización frágil |
 
 ## Decisión
 
 Código temporal en la bio:
 
-1. El usuario autenticado indica su `@handle`. `auth.StartProfileClaim` genera `sponcer-XXXXXX` (6 caracteres alfanuméricos sin ambiguos, vigencia de **30 min**) y lo guarda en `profile_claims` (usuario, handle, código hasheado, expiración, intentos).
+1. El usuario autenticado indica su `@handle`. `auth.StartProfileClaim` genera `boostup-XXXXXX` (6 caracteres alfanuméricos sin ambiguos, vigencia de **30 min**) y lo guarda en `profile_claims` (usuario, handle, código hasheado, expiración, intentos).
 2. El usuario pega el código en su bio y pulsa "Verificar".
 3. `auth.ConfirmProfileClaim` llama a `ingestion.FetchLiveBio(handle)`, una lectura en vivo que no usa caché.
 4. Si la bio contiene el código vigente:

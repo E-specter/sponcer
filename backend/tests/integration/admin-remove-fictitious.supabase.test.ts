@@ -17,7 +17,7 @@ const sfx = randomUUID().slice(0, SUFFIX);
 const FICT_CREATOR = `aud_f9_c_${sfx}.demo`;
 const FICT_BRAND = `aud_f9_b_${sfx}.demo`;
 const REAL_BRAND = `aud_f9_r_${sfx}`;
-const DEMO_EMAIL = 'demo@sponcer.local';
+const DEMO_EMAIL = 'demo@boostup.local';
 
 describe.skipIf(!url || !key)('adminRemoveFictitious (Supabase local, aislado)', () => {
   const db = createClient(url ?? 'http://unused', key ?? 'unused', {

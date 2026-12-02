@@ -10,7 +10,7 @@ const HTTP_NOT_FOUND = 404;
 const HTTP_SEE_OTHER = 303;
 
 /**
- * Acceso de demo (ADR-007): correo + contraseña de una cuenta `*@sponcer.local`. La contraseña sale
+ * Acceso de demo (ADR-007): correo + contraseña de una cuenta `*@boostup.local`. La contraseña sale
  * de `DEMO_PASSWORD` (secreto de servidor): el navegador solo elige la cuenta.
  */
 export const POST: APIRoute = async (context) => {

@@ -23,8 +23,8 @@ test('E2E-03: declarar nichos y un servicio actualiza la ficha y reclasifica', a
   // Antes: ficha solo con lo ingerido, sin nichos declarados ni servicios.
   await visit(page, `/perfil/${handle}`);
   const niches = page.getByLabel('Nichos clasificados');
-  // Aún sin nichos declarados no hay etiqueta "declarado en Sponcer".
-  await expect(page.getByText('· declarado en Sponcer')).toHaveCount(0);
+  // Aún sin nichos declarados no hay etiqueta "declarado en Boostup".
+  await expect(page.getByText('· declarado en Boostup')).toHaveCount(0);
   await expect(page.getByText('Este influencer aún no publica servicios.')).toBeVisible();
 
   await visit(page, '/panel');
@@ -51,7 +51,7 @@ test('E2E-03: declarar nichos y un servicio actualiza la ficha y reclasifica', a
   // Después: la ficha refleja lo declarado, el catálogo y la reclasificación (nicho declarado primero).
   await expect(async () => {
     await visit(page, `/perfil/${handle}`);
-    await expect(niches).toContainText('Mascotas · declarado en Sponcer');
+    await expect(niches).toContainText('Mascotas · declarado en Boostup');
   }).toPass();
   const main = page.locator('#contenido');
   // O-7: etiqueta del catálogo con mayúscula (`getByText` ignora mayúsculas, por eso se compara el texto).
