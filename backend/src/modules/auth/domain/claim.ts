@@ -1,4 +1,4 @@
-import { CLAIM_CODE_REGEX, type ProfileRole } from '@sponcer/contracts';
+import { BRAND, CLAIM_CODE_REGEX, type ProfileRole } from '@sponcer/contracts';
 
 export interface ClaimRecord {
   id: string;
@@ -11,7 +11,7 @@ export interface ClaimRecord {
   consumed: boolean;
 }
 
-const CODE_PREFIX = 'sponcer-';
+const CODE_PREFIX = `${BRAND.claimPrefix}-`;
 const CODE_LENGTH = 6;
 // Mismo conjunto que la clase [A-HJKMNP-Z2-9] de CLAIM_CODE_REGEX (sin 0/O, 1/I/L).
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';

@@ -58,8 +58,13 @@ export function composeApp(env: Env, opts: { now?: () => Date } = {}) {
     ingester: {
       ingest: async (h, opts) => {
         const r = await ingestion.api.ingestProfile(h, opts);
-        return r.ok ? ok({ snapshotId: r.value.snapshotId }) : r;
+        if (!r.ok) return r;
+        return ok({
+          snapshotId: r.value.snapshotId,
+          ...(r.value.needsReview ? { review: r.value.snapshot } : {}),
+        });
       },
+      storeSnapshot: (snapshot) => ingestion.api.storeSnapshot(snapshot),
     },
     purgeHandle: (h) => ingestion.api.purgeHandle(h),
     apifyUsage: () => ingestion.api.getApifyUsage(),

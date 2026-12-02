@@ -1,13 +1,14 @@
-// Fija DEMO_PASSWORD a las cuentas sembradas *@sponcer.local (no crea usuarios). Idempotente.
+// Fija DEMO_PASSWORD a las cuentas demo sembradas (dominio BRAND.demoDomain); no crea usuarios. Idempotente.
 // Uso: npm run demo:accounts -w backend
-export {}; // fuerza modo módulo (await de nivel superior)
-const DEMO_DOMAIN = '@sponcer.local';
+import { BRAND } from '@sponcer/contracts';
+
+const DEMO_DOMAIN = `@${BRAND.demoDomain}`;
 // Una cuenta de cada tipo (ADR-009): Empresa e Influencer. Si falta alguna, el seed no está al día.
 const REQUIRED = [
-  'demo@sponcer.local',
-  'usuario2@sponcer.local',
-  'demo-influencer@sponcer.local',
-  'usuario1@sponcer.local',
+  `demo@${BRAND.demoDomain}`,
+  `usuario2@${BRAND.demoDomain}`,
+  `demo-influencer@${BRAND.demoDomain}`,
+  `usuario1@${BRAND.demoDomain}`,
 ];
 const PAGE_SIZE = 1000;
 const EXIT_ERROR = 1;

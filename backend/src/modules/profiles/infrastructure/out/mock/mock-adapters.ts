@@ -15,6 +15,7 @@ import type {
   RemovalStatus,
   StoredRemovalRequest,
 } from '../../../application/ports/out/removal-request-store';
+import type { ReviewStore, StoredReview } from '../../../application/ports/out/review-store';
 import type { ServiceRepository } from '../../../application/ports/out/service-repository';
 import type { SnapshotReader } from '../../../application/ports/out/snapshot-reader';
 
@@ -27,6 +28,7 @@ export interface ProfilesMockAdapters {
   removals: RemovalRequestStore & { all(): RemovalRequestRecord[] };
   claimer: ProfileClaimer;
   accounts: AccountDirectory;
+  reviews: ReviewStore;
 }
 
 const average = (xs: number[]): number =>
@@ -200,5 +202,38 @@ export function createProfilesMockAdapters(): ProfilesMockAdapters {
       new Map(fixtureUsers.filter((u) => ids.includes(u.id)).map((u) => [u.id, u.email])),
   };
 
-  return { profiles, services, snapshots, classifications, removals, claimer, accounts };
+  // Como la BD: una sola revisión pendiente por handle (índice único parcial).
+  const reviewLog: StoredReview[] = [];
+  const reviews: ReviewStore = {
+    async addPending(r) {
+      if (reviewLog.some((x) => x.handle === r.handle && x.status === 'pending'))
+        throw new DomainError('CONFLICT', 'Ya existe un registro con esos datos');
+      const row: StoredReview = {
+        ...r,
+        id: randomUUID(),
+        status: 'pending',
+        decidedBy: null,
+        decidedAt: null,
+      };
+      reviewLog.push(row);
+      return row;
+    },
+    findPendingByHandle: async (h) =>
+      reviewLog.find((x) => x.handle === h && x.status === 'pending') ?? null,
+    findById: async (id) => reviewLog.find((x) => x.id === id) ?? null,
+    async list(q) {
+      const rows = reviewLog
+        .filter((x) => x.status === q.status)
+        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || a.id.localeCompare(b.id));
+      return { items: rows.slice(q.offset, q.offset + q.limit), total: rows.length };
+    },
+    async decide(id, d) {
+      const row = reviewLog.find((x) => x.id === id);
+      if (!row || row.status !== 'pending') return false;
+      Object.assign(row, { status: d.status, decidedBy: d.by, decidedAt: d.at });
+      return true;
+    },
+  };
+
+  return { profiles, services, snapshots, classifications, removals, claimer, accounts, reviews };
 }

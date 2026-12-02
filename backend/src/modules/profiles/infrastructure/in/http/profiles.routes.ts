@@ -12,6 +12,8 @@ import type {
   ManageServices,
   AdminAddProfile,
   AdminApifyUsage,
+  AdminDecideReview,
+  AdminListReviews,
   AdminAssignProfile,
   AdminListProfiles,
   AdminListRemovals,
@@ -39,6 +41,8 @@ export interface ProfilesUseCases {
   adminRemoveFictitious: AdminRemoveFictitious;
   adminAssignProfile: AdminAssignProfile;
   adminApifyUsage: AdminApifyUsage;
+  adminListReviews: AdminListReviews;
+  adminDecideReview: AdminDecideReview;
   /** ADMIN_EMAILS ∪ admin_users. */
   isAdmin: (email: string) => Promise<boolean>;
 }
@@ -104,6 +108,12 @@ export function createProfilesRouter(uc: ProfilesUseCases): Router {
   );
   registerEndpoint(router, api.adminApifyUsage, ({ user }) =>
     adminOnly(user, () => uc.adminApifyUsage()),
+  );
+  registerEndpoint(router, api.adminListReviews, ({ query, user }) =>
+    adminOnly(user, () => uc.adminListReviews(query)),
+  );
+  registerEndpoint(router, api.adminDecideReview, ({ params, body, user }) =>
+    adminOnly(user, () => uc.adminDecideReview(user.email, params.reviewId, body)),
   );
   return router;
 }

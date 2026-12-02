@@ -1,5 +1,6 @@
 // Expone frontend y Supabase con quick tunnels de Cloudflare (ADR-007). Uso: npm run demo:tunnel -w backend
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
+import { BRAND } from '@sponcer/contracts';
 
 const CLOUDFLARED = 'cloudflared@0.7.3';
 // Configurable para convivir con otro proyecto que ya use 4321 en la misma PC.
@@ -131,7 +132,7 @@ const checks = [
   [`${frontendUrl}/login`, 'frontend /login'],
   [`${supabaseUrl}/auth/v1/health`, 'supabase /auth/v1/health'],
 ] as const;
-const DEMO_EMAIL = 'demo@sponcer.local';
+const DEMO_EMAIL = `demo@${BRAND.demoDomain}`;
 const HTTP_SEE_OTHER = 303;
 const COOKIE_SEPARATOR = '; ';
 
