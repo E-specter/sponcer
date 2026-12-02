@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from 'react';
-import { AdminAddProfileRequest, type ProfileDetail } from '@sponcer/contracts';
+import { AdminAddProfileRequest, type AdminAddProfileResult } from '@sponcer/contracts';
 import { Alert } from '../../../components/ui/Alert';
 import { Button } from '../../../components/ui/Button';
 import { Field, describe } from '../../../components/ui/Field';
@@ -11,7 +11,7 @@ export default function AdminProfiles() {
   const [role, setRole] = useState<'creator' | 'brand'>('creator');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
-  const [created, setCreated] = useState<ProfileDetail | null>(null);
+  const [created, setCreated] = useState<AdminAddProfileResult | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function submit(e: SubmitEvent) {
@@ -63,13 +63,20 @@ export default function AdminProfiles() {
       </form>
       <div aria-live="polite">
         {error && <Alert kind="error">{error}</Alert>}
-        {created && (
+        {created?.status === 'created' && (
           <Alert kind="success">
-            Ficha creada: {created.fullName || `@${created.handle}`} (@{created.handle}).
+            Ficha creada: {created.profile.fullName || `@${created.profile.handle}`} (@
+            {created.profile.handle}).
           </Alert>
         )}
+        {created?.status === 'in_review' && (
+          <Alert kind="info">@{created.handle}: en revisión manual, cuenta no profesional.</Alert>
+        )}
       </div>
-      {created && <Button href={`/perfil/${created.handle}`}>Ver el perfil</Button>}
+      {created?.status === 'created' && (
+        <Button href={`/perfil/${created.profile.handle}`}>Ver el perfil</Button>
+      )}
+      {created?.status === 'in_review' && <Button href="/admin/revision">Ir a la cola</Button>}
     </section>
   );
 }

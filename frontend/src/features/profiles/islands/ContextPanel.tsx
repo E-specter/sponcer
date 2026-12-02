@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
-import type { Notification, ProfileDetail, ProfileSummary } from '@sponcer/contracts';
+import {
+  BRAND,
+  type Notification,
+  type ProfileDetail,
+  type ProfileSummary,
+} from '@sponcer/contracts';
 import { Avatar } from '../../../components/ui/Avatar';
 import { Notice } from '../../../components/ui/Notice';
 import { Skeleton } from '../../../components/ui/States';
@@ -87,7 +92,7 @@ export default function ContextPanel({ profiles }: { profiles: ProfileSummary[] 
         {failed && <p>No pudimos cargar los datos de este perfil.</p>}
         {detail && (
           <>
-            <p className="ink-eyebrow">En Sponcer</p>
+            <p className="ink-eyebrow">En {BRAND.name}</p>
             <p>{declaredText(detail.declared)}</p>
             {detail.declared?.shortBio && <p className="muted">{detail.declared.shortBio}</p>}
             <p className="ink-eyebrow">Desde Instagram</p>

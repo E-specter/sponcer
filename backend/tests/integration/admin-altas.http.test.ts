@@ -78,7 +78,10 @@ describe('admin · altas manuales', () => {
     const first = await add('marca.alta.demo');
     expect(first.status, JSON.stringify(first.body)).toBe(STATUS.OK);
     expectMatchesContract(api.adminAddProfile, first.body);
-    expect(first.body).toMatchObject({ status: 'unclaimed', role: 'brand', isOwner: false });
+    expect(first.body).toMatchObject({
+      status: 'created',
+      profile: { status: 'unclaimed', role: 'brand', isOwner: false },
+    });
     expectError(await add('marca.alta.demo'), STATUS.CONFLICT, 'CONFLICT');
     const many = await Promise.all(
       Array.from({ length: BURST }, (_, i) => add(`alta.masiva.${i}`)),

@@ -1,4 +1,5 @@
 ---
+import { BRAND } from '@sponcer/contracts';
 import { ShieldCheck } from 'lucide-react';
 import Public from '../layouts/Public.astro';
 import { Chip } from '../components/ui/Chip';
@@ -28,7 +29,7 @@ const steps = [
       <p class="eyebrow">Emparejamiento para colaboraciones</p>
       <h1 id="titular">Influencers y marcas, juntos de forma natural.</h1>
       <p class="lead">
-        Sponcer empareja influencers con las marcas de empresas de productos o servicios para colaboraciones más relevantes, con campañas y cotizaciones claras.
+        {BRAND.name} empareja influencers con las marcas de empresas de productos o servicios para colaboraciones más relevantes, con campañas y cotizaciones claras.
       </p>
       <div class="hero-sign">
         <span class="signature-line" aria-hidden="true"></span>
@@ -90,7 +91,7 @@ const steps = [
         <div>
           <h3>Tu información no es un atajo.</h3>
           <p>
-            Solo mostramos datos públicos de Instagram y lo que declaras en Sponcer, siempre con su
+            Solo mostramos datos públicos de Instagram y lo que declaras en {BRAND.name}, siempre con su
             fuente. El control siempre está en tus manos: puedes pedir la exclusión cuando quieras.
           </p>
         </div>

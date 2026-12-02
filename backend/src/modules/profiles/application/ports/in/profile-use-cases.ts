@@ -1,4 +1,5 @@
 import type {
+  AdminAddProfileResult,
   AdminProfileRow,
   AdminProfilesQuery,
   ApifyUsage,
@@ -9,7 +10,11 @@ import type {
   ProfileSummary,
   RemovalRequestItem,
   RemovalStatus,
+  ReviewDecisionRequest,
+  ReviewDecisionResult,
+  ReviewItem,
   ReviewRemovalRequest,
+  ReviewStatus,
   Service,
   ServiceInput,
 } from '@sponcer/contracts';
@@ -57,7 +62,7 @@ export type AdminAddProfile = (
   adminEmail: string,
   handle: string,
   role: ProfileRole,
-) => R<ProfileDetail>;
+) => R<AdminAddProfileResult>;
 
 // ---- F9: gestión de activos (ADR-010). Siempre administradores; la autorización la aplica el borde HTTP. ----
 export type AdminListProfiles = (
@@ -76,3 +81,15 @@ export type AdminAssignProfile = (
   ownerEmail: string,
 ) => R<ProfileSummary>;
 export type AdminApifyUsage = () => R<ApifyUsage>;
+
+// ---- F10: revisión manual de cuentas no profesionales (ADR-011) ----
+export type AdminListReviews = (q: {
+  status: ReviewStatus;
+  cursor?: string;
+  limit: number;
+}) => R<{ items: ReviewItem[]; nextCursor: string | null }>;
+export type AdminDecideReview = (
+  adminEmail: string,
+  reviewId: string,
+  req: ReviewDecisionRequest,
+) => R<ReviewDecisionResult>;

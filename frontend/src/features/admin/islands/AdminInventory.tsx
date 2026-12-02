@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AdminRemoveProfileRequest, type AdminProfileRow } from '@sponcer/contracts';
+import { AdminRemoveProfileRequest, BRAND, type AdminProfileRow } from '@sponcer/contracts';
 import { messageOf } from '../../../components/ui/errors';
 import { Field } from '../../../components/ui/Field';
 import { Notice } from '../../../components/ui/Notice';
@@ -23,10 +23,10 @@ import {
 const PAGE_SIZE = 20;
 const COUNT_LIMIT = 50;
 const DEMO_ACCOUNTS = [
-  { email: 'demo@sponcer.local', kind: 'Empresa' },
-  { email: 'usuario2@sponcer.local', kind: 'Empresa' },
-  { email: 'demo-influencer@sponcer.local', kind: 'Influencer' },
-  { email: 'usuario1@sponcer.local', kind: 'Influencer' },
+  { email: `demo@${BRAND.demoDomain}`, kind: 'Empresa' },
+  { email: `usuario2@${BRAND.demoDomain}`, kind: 'Empresa' },
+  { email: `demo-influencer@${BRAND.demoDomain}`, kind: 'Influencer' },
+  { email: `usuario1@${BRAND.demoDomain}`, kind: 'Influencer' },
 ] as const;
 
 type Pending = { id: string; kind: 'assign' | 'remove' };

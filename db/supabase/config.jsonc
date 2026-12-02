@@ -275,11 +275,12 @@
       // Number of seconds before the email OTP expires (defaults to 1 hour).
       "otp_expiry": 3600,
 
-      // Correo real con Brevo (ADR-008). Apagado por defecto (Mailpit local); se enciende al arrancar con
-      // SUPABASE_AUTH_EMAIL_SMTP_ENABLED=true y SMTP_USER / SMTP_PASS / SMTP_SENDER (ver docs/08-despliegue/demo-publica.md).
+      // Correo real (ADR-008, ADR-011: Gmail). Apagado por defecto (Mailpit local); se enciende al arrancar con
+      // SUPABASE_AUTH_EMAIL_SMTP_ENABLED=true y SMTP_HOST / SMTP_USER / SMTP_PASS / SMTP_SENDER (ver docs/08-despliegue/demo-publica.md).
+      // sender_name y los subject de abajo los regenera `npm run brand:apply` desde contracts/src/brand.ts.
       "smtp": {
         "enabled": false,
-        "host": "smtp-relay.brevo.com",
+        "host": "env(SMTP_HOST)",
         "port": 587,
         "user": "env(SMTP_USER)",
         "pass": "env(SMTP_PASS)",

@@ -26,6 +26,7 @@ const TABLES = [
   'creator_services',
   'ig_snapshots',
   'ingestion_blocklist',
+  'ingestion_reviews',
   'interactions',
   'matches',
   'messages',
@@ -186,6 +187,13 @@ describe.skipIf(!hasSupabase)('RLS (Supabase local)', () => {
     ids.ingestion_blocklist = await insert('ingestion_blocklist', {
       ig_handle: `${TEST_HANDLE_PREFIX}b${tag}`,
     });
+    // ADR-011: cola de revisión manual; solo el backend (service_role) la toca.
+    ids.ingestion_reviews = await insert('ingestion_reviews', {
+      ig_handle: `${TEST_HANDLE_PREFIX}r${tag}`,
+      role: 'creator',
+      snapshot: {},
+      requested_by: 'rls@audit.test',
+    });
     ids.ig_snapshots = await insert('ig_snapshots', {
       ig_handle: `${TEST_HANDLE_PREFIX}${tag}`,
       payload: {},
@@ -220,6 +228,7 @@ describe.skipIf(!hasSupabase)('RLS (Supabase local)', () => {
     const handle = `${TEST_HANDLE_PREFIX}%${tag}`;
     await sb.from('ig_snapshots').delete().like('ig_handle', handle);
     await sb.from('ingestion_blocklist').delete().like('ig_handle', handle);
+    await sb.from('ingestion_reviews').delete().like('ig_handle', handle);
     await sb.from('profile_removal_requests').delete().like('ig_handle', handle);
     await sb.from('admin_users').delete().like('email', `%${tag}@audit.test`);
     await world.cleanup();
@@ -328,6 +337,12 @@ describe.skipIf(!hasSupabase)('RLS (Supabase local)', () => {
         source: 'mock',
       }),
       ingestion_blocklist: () => ({ ig_handle: `${TEST_HANDLE_PREFIX}b${uniqueTag()}` }),
+      ingestion_reviews: () => ({
+        ig_handle: `${TEST_HANDLE_PREFIX}r${uniqueTag()}`,
+        role: 'creator',
+        snapshot: {},
+        requested_by: 'x@audit.test',
+      }),
       interactions: () => ({
         actor_profile_id: own.pa,
         target_profile_id: own.pb,
@@ -381,6 +396,7 @@ describe.skipIf(!hasSupabase)('RLS (Supabase local)', () => {
       creator_services: { price_pen: 1 },
       ig_snapshots: { created_at: BENIGN_DATE },
       ingestion_blocklist: { reason: 'hack' },
+      ingestion_reviews: { status: 'approved' },
       interactions: { kind: 'dismiss' },
       matches: { created_at: BENIGN_DATE },
       messages: { body: 'editado' },

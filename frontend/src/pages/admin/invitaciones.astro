@@ -1,4 +1,5 @@
 ---
+import { BRAND } from '@sponcer/contracts';
 import AdminShell from '../../layouts/AdminShell.astro';
 import AdminInvitations from '../../features/admin/islands/AdminInvitations';
 ---
@@ -6,7 +7,7 @@ import AdminInvitations from '../../features/admin/islands/AdminInvitations';
 <AdminShell
   section="invitaciones"
   title="Invitar por correo"
-  lead="Envía un enlace de acceso a una persona para que entre a Sponcer."
+  lead={`Envía un enlace de acceso a una persona para que entre a ${BRAND.name}.`}
 >
   <AdminInvitations client:load />
 </AdminShell>

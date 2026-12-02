@@ -12,4 +12,5 @@ export * from './schemas/quotes';
 export * from './schemas/messaging';
 export * from './schemas/admin';
 export * from './events/domain-events';
+export * from './brand';
 export * from './api';

@@ -15,6 +15,9 @@ import {
   type ProfileDetail,
   type ProfileSummary,
   type ScoreComponent,
+  type IgProfileSnapshot,
+  type ReviewItem,
+  BRAND,
   MAX_CARD_BIO,
   MAX_MATCH_REASONS,
 } from '@sponcer/contracts';
@@ -63,7 +66,7 @@ const NEW_USER_DIGITS = 12;
 export function mockNewUser(suffix = ''): { id: string; email: string } {
   const digits = [...suffix].filter((c) => c >= '0' && c <= '9').join('');
   const n = digits.slice(-NEW_USER_DIGITS).padStart(NEW_USER_DIGITS, '0');
-  return { id: NEW_USER_PREFIX + n, email: `nuevo-${n}@sponcer.local` };
+  return { id: NEW_USER_PREFIX + n, email: `nuevo-${n}@${BRAND.demoDomain}` };
 }
 export const isMockNewUser = (id: string): boolean => id.startsWith(NEW_USER_PREFIX);
 
@@ -88,6 +91,8 @@ export interface MockState {
   notifications: FixtureSocial['notifications'];
   claims: ClaimRecord[];
   removals: MockRemoval[];
+  /** Cuentas públicas no profesionales en revisión manual (ADR-011). */
+  reviews: ReviewItem[];
   admins: AdminEntry[];
   /** Perfiles asignados por un admin sin verificación del titular (F9). */
   simulated: string[];
@@ -109,6 +114,61 @@ export interface MockRemoval {
 }
 
 const MS_PER_HOUR = 3_600_000;
+
+const REVIEW_POSTS = 3;
+/** Snapshot sintético de una cuenta pública no profesional (para la cola de revisión del mock). */
+export function reviewSnapshot(
+  handle: string,
+  fullName: string,
+  followers: number,
+): IgProfileSnapshot {
+  return {
+    handle,
+    fullName,
+    biography: 'Creadora de contenido en Lima. Recetas, viajes y colaboraciones.',
+    followers,
+    following: 410,
+    postsCount: 186,
+    isBusiness: false,
+    businessCategory: null,
+    isPrivate: false,
+    isVerified: false,
+    profilePicUrl: null,
+    externalUrl: null,
+    posts: Array.from({ length: REVIEW_POSTS }, (_, i) => ({
+      id: `${handle}-${i}`,
+      type: 'image' as const,
+      caption:
+        ['Nuevo reel de cocina peruana', 'Fin de semana en Paracas', 'Gracias por los 10 mil'][i] ??
+        '',
+      hashtags: [],
+      likes: 900 - i * 140,
+      comments: 48 - i * 9,
+      views: null,
+      postedAt: new Date(Date.now() - (i + 1) * 3 * MS_PER_DAY).toISOString(),
+    })),
+    fetchedAt: new Date().toISOString(),
+    source: 'apify',
+  };
+}
+
+const SEED_REVIEW_ACCOUNTS: [string, string, number][] = [
+  ['maria.cocina.pe', 'María Quispe', 12400],
+  ['viajera.andina', 'Lucía Paredes', 8700],
+];
+const seedReviews = (): ReviewItem[] =>
+  SEED_REVIEW_ACCOUNTS.map(([handle, name, followers], i) => ({
+    id: crypto.randomUUID(),
+    handle,
+    role: 'creator' as const,
+    reason: 'not_professional' as const,
+    status: 'pending' as const,
+    snapshot: reviewSnapshot(handle, name, followers),
+    requestedBy: `demo@${BRAND.demoDomain}`,
+    decidedBy: null,
+    createdAt: new Date(Date.now() - (i + 1) * MS_PER_HOUR).toISOString(),
+    decidedAt: null,
+  }));
 /** Visitas sembradas: (visitante, visitado, hace cuántos días). Perfiles de las cuentas demo. */
 const SEED_VIEWS: [string, string, number][] = [
   ['andina.snacks.demo', 'sofi.moda.demo', 1],
@@ -160,7 +220,10 @@ export function state(): MockState {
     simulated: [],
     ingestions: 0,
     // El administrador de arranque (ADMIN_EMAILS) no se puede quitar desde la app.
-    admins: [{ email: 'demo@sponcer.local', source: 'env', grantedAt: null, grantedBy: null }],
+    admins: [
+      { email: `demo@${BRAND.demoDomain}`, source: 'env', grantedAt: null, grantedBy: null },
+    ],
+    reviews: seedReviews(),
     removals: SEED_REMOVALS.map(({ index, email, reason }, i) => ({
       id: crypto.randomUUID(),
       handle: fixtureProfiles[index]?.snapshot.handle ?? 'sin.handle',

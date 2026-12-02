@@ -1,9 +1,11 @@
 // Expone frontend y Supabase con quick tunnels de Cloudflare (ADR-007). Uso: npm run demo:tunnel -w backend
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
+import { BRAND } from '@sponcer/contracts';
 
 const CLOUDFLARED = 'cloudflared@0.7.3';
 // Configurable para convivir con otro proyecto que ya use 4321 en la misma PC.
-const FRONTEND_PORT = Number(process.env.DEMO_FRONTEND_PORT ?? 4321);
+const DEFAULT_FRONTEND_PORT = 4321;
+const FRONTEND_PORT = Number(process.env.DEMO_FRONTEND_PORT ?? DEFAULT_FRONTEND_PORT);
 const SUPABASE_PORT = 55521;
 const BACKEND_HEALTH = 'http://127.0.0.1:3000/api/v1/health';
 const TUNNEL_TIMEOUT_MS = 60_000;
@@ -29,9 +31,11 @@ const run = (cmd: string, args: string[], env: NodeJS.ProcessEnv = {}): ChildPro
     cwd: ROOT,
     shell: IS_WINDOWS,
     env: { ...process.env, ...env },
-    stdio: ['ignore', 'pipe', 'pipe'],
+    // npm (backend, frontend) escribe directo a nuestra salida: un pipe que nadie lee se llena (~64 KB)
+    // y en Windows bloquea al hijo en su siguiente log (backend colgado tras ~23 cargas, 2-dic).
+    // Solo cloudflared va por pipe, porque leemos su URL.
+    stdio: cmd === 'npm' ? ['ignore', 'inherit', 'inherit'] : ['ignore', 'pipe', 'pipe'],
   });
-  if (cmd === 'npm') child.stderr?.pipe(process.stderr);
   children.push(child);
   return child;
 };
@@ -73,10 +77,17 @@ const openTunnel = (port: number): Promise<string> =>
     child.on('exit', () => !closing && die(`cloudflared (:${port}) terminó antes de dar URL`));
   });
 
-const status = async (url: string): Promise<number> =>
-  fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
-    .then((r) => r.status)
-    .catch(() => 0);
+const status = async (url: string): Promise<number> => {
+  try {
+    const r = await fetch(url, {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+    return r.status;
+  } catch {
+    return 0;
+  }
+};
 
 // Reintenta hasta `want` o agotar el plazo (el DNS del túnel tarda unos segundos).
 const waitFor = async (url: string, want: number, timeoutMs: number): Promise<number> => {
@@ -121,7 +132,7 @@ const checks = [
   [`${frontendUrl}/login`, 'frontend /login'],
   [`${supabaseUrl}/auth/v1/health`, 'supabase /auth/v1/health'],
 ] as const;
-const DEMO_EMAIL = 'demo@sponcer.local';
+const DEMO_EMAIL = `demo@${BRAND.demoDomain}`;
 const HTTP_SEE_OTHER = 303;
 const COOKIE_SEPARATOR = '; ';
 

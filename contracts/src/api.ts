@@ -48,6 +48,11 @@ import {
 } from './schemas/quotes';
 import {
   AdminAddProfileRequest,
+  AdminAddProfileResult,
+  AdminReviewsQuery,
+  ReviewDecisionRequest,
+  ReviewDecisionResult,
+  ReviewItem,
   AdminAssignProfileRequest,
   AdminProfileRow,
   AdminProfilesQuery,
@@ -227,7 +232,7 @@ export const api = {
     summary:
       'Agrega una ficha previa ingiriendo un @handle profesional y público (solo administradores)',
     body: AdminAddProfileRequest,
-    response: ProfileDetail,
+    response: AdminAddProfileResult,
   },
   adminInviteUser: {
     method: 'post',
@@ -374,6 +379,20 @@ export const api = {
     path: '/api/v1/admin/apify-usage',
     summary: 'Consumo de Apify del mes (ingestas y crédito)',
     response: ApifyUsage,
+  },
+  adminListReviews: {
+    method: 'get',
+    path: '/api/v1/admin/reviews',
+    summary: 'Cuentas públicas no profesionales en revisión manual',
+    query: AdminReviewsQuery,
+    response: page(ReviewItem),
+  },
+  adminDecideReview: {
+    method: 'post',
+    path: '/api/v1/admin/reviews/:reviewId/decision',
+    summary: 'Aprueba (crea la ficha previa con el rol elegido) o rechaza una cuenta en revisión',
+    body: ReviewDecisionRequest,
+    response: ReviewDecisionResult,
   },
 } as const satisfies Record<string, Endpoint>;
 

@@ -20,3 +20,4 @@ Formato: Contexto → Opciones → Decisión → Consecuencias. Estados: `propue
 | [008](ADR-008-usuarios-reales.md) | Usuarios reales: correo con Brevo, invitaciones y administradores | aprobado |
 | [009](ADR-009-empresas-campanas-visibilidad.md) | Empresas, campañas, visibilidad y registro completo | aprobado |
 | [010](ADR-010-datos-reales-demo.md) | Datos reales para la demo, asignación simulada y panel de activos | aprobado |
+| [011](ADR-011-revision-correo-marca.md) | Revisión manual, correo real con Gmail y marca centralizada | aprobado |

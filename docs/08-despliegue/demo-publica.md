@@ -34,20 +34,28 @@ Si el puerto 4321 ya lo usa otro proyecto, elige otro: `DEMO_FRONTEND_PORT=4322 
 
 `Ctrl+C` en la terminal de `demo:tunnel` (cierra túneles y servidores que lanzó). Si quedó algo vivo, en Windows: `taskkill /PID <pid> /T /F`. Para volver al modo local, recompila con `npm run build` (usa `frontend/.env`).
 
-## Correo real con Brevo
+## Correo real con Gmail
 
-[ADR-008](../02-arquitectura/adr/ADR-008-usuarios-reales.md). Por defecto Supabase Auth envía a Mailpit local. Para enviar a correos reales por Brevo (`smtp-relay.brevo.com:587`, plan gratuito, 300/día):
+[ADR-011](../02-arquitectura/adr/ADR-011-revision-correo-marca.md) (reemplaza a Brevo, [ADR-008](../02-arquitectura/adr/ADR-008-usuarios-reales.md)). Por defecto Supabase Auth envía a Mailpit local. Para enviar a correos reales por Gmail (`smtp.gmail.com:587`, ~500 correos/día):
 
-1. Crea una cuenta en Brevo, verifica un remitente y genera una clave SMTP (Brevo → SMTP y API).
-2. Copia `db/.env.example` a `db/.env` y rellena `SMTP_USER`, `SMTP_PASS` y `SMTP_SENDER` (el remitente verificado). `db/.env` no se versiona.
-3. Reinicia Supabase con las variables en el entorno y el interruptor `SUPABASE_AUTH_EMAIL_SMTP_ENABLED=true` (PowerShell):
+1. En la cuenta Google del equipo activa la verificación en dos pasos (Cuenta de Google → Seguridad). Sin ella no se pueden crear contraseñas de aplicación.
+2. Crea la contraseña de aplicación en <https://myaccount.google.com/apppasswords>: ponle un nombre (p. ej. "Supabase demo") y copia las 16 letras (sin espacios).
+3. Copia `db/.env.example` a `db/.env` (no se versiona) y rellena `SMTP_HOST=smtp.gmail.com`, `SMTP_USER=<cuenta@gmail.com>`, `SMTP_PASS=<16 letras>` y `SMTP_SENDER=<cuenta@gmail.com>` (Gmail reescribe el remitente a la cuenta autenticada). El nombre visible del remitente sale de la marca (`sender_name`, `npm run brand:apply`).
+4. Reinicia Supabase **sin perder datos**. `supabase stop` conserva los volúmenes (solo `--no-backup` los borra: "Deletes all data volumes after stopping", `supabase stop --help`); la base real cargada sigue ahí al volver a arrancar. El CLI no reinicia un servicio suelto y el contenedor de auth solo lee sus variables al crearse, así que se detiene y arranca el stack entero (PowerShell, cargando `db/.env`):
 
 ```powershell
-npm run db:stop
-$env:SUPABASE_AUTH_EMAIL_SMTP_ENABLED='true'; $env:SMTP_USER='<usuario>'; $env:SMTP_PASS='<clave>'; $env:SMTP_SENDER='<remitente>'; npm run db:start
+npm run db:stop   # NUNCA con --no-backup ni db:reset: borran los datos
+Get-Content db/.env | Where-Object { $_ -match '^\s*[A-Z_]+=' } | ForEach-Object { $k,$v = $_ -split '=',2; Set-Item "env:$k" $v }
+$env:SUPABASE_AUTH_EMAIL_SMTP_ENABLED='true'; npm run db:start
 ```
 
-Sin esas variables (o sin el interruptor) todo sigue igual: Mailpit y `supabase start` funciona en un clon limpio. Por qué así: en `db/supabase/config.jsonc` el bloque `auth.email.smtp` queda con `enabled: false`; el CLI no deja vacío un `env(VAR)` sin definir (lo pasaría literal a Auth), pero sí permite sobrescribir una clave existente con `SUPABASE_<RUTA_EN_MAYÚSCULAS>` (verificado en CLI 2.x leyendo las variables `GOTRUE_SMTP_*` del contenedor de Auth). `auth.rate_limit.email_sent` está en 30/h (solo aplica con SMTP real; con Mailpit el CLI no limita).
+Reiniciar el stack corta la demo en vivo 1 a 2 minutos: hazlo antes de presentar. Después relanza `demo:tunnel` (la URL cambia).
+
+Sin esas variables (o sin el interruptor) todo sigue igual: Mailpit, y `supabase start` funciona en un clon limpio. Por qué así: en `db/supabase/config.jsonc` el bloque `auth.email.smtp` queda con `enabled: false` y `host/user/pass/admin_email` leídos de `env(SMTP_*)`; el CLI no deja vacío un `env(VAR)` sin definir (lo pasaría literal a Auth, por eso hay que definir `SMTP_HOST` al encender), pero sí permite sobrescribir una clave existente con `SUPABASE_<RUTA_EN_MAYÚSCULAS>` (aquí `SUPABASE_AUTH_EMAIL_SMTP_ENABLED`; verificado en CLI 2.x leyendo las variables `GOTRUE_SMTP_*` del contenedor de Auth). `auth.rate_limit.email_sent` está en 30/h (solo aplica con SMTP real; con Mailpit el CLI no limita). Los correos pueden caer en spam la primera vez: pide marcar "no es spam".
+
+## Plantillas y nombre de marca
+
+`contracts/src/brand.ts` es la fuente del nombre. `npm run brand:apply` regenera `db/supabase/templates/*.html` (nombre en cuerpo) y el asunto de cada plantilla y `sender_name` en `config.jsonc`; es idempotente. Después reinicia el stack como arriba para que Auth cargue las plantillas.
 
 Seguridad del registro: `auth.email.enable_confirmations = true` (un `signUp` público no obtiene sesión hasta confirmar el correo; los usuarios de demo/seed ya nacen confirmados) y el backend solo da `isAdmin` a correos verificados. Las plantillas de correo (`db/supabase/templates/{invite,magic_link,confirmation}.html`, en español) enlazan a `/auth/callback?token_hash=...&type=...`, que el frontend canjea con `verifyOtp`. Tras cambiar `config.jsonc` o las plantillas hay que reiniciar el stack (`supabase stop && supabase start`). Invitaciones: máx. 20/hora por administrador (`RATE_LIMITED`).
 
