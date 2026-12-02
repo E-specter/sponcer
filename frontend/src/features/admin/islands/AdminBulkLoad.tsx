@@ -33,6 +33,7 @@ export function parseLines(text: string, fallback: ProfileRole): Entry[] {
 
 const REASON_BY_DETAIL: Record<string, string> = {
   private: 'Cuenta privada',
+  not_professional: 'No es cuenta profesional',
   blocked: 'Excluida (pedido ARCO)',
   removed: 'Excluida (pedido ARCO)',
 };
