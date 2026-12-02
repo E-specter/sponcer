@@ -64,6 +64,7 @@ export function composeApp(env: Env, opts: { now?: () => Date } = {}) {
           ...(r.value.needsReview ? { review: r.value.snapshot } : {}),
         });
       },
+      isBlocked: (h) => ingestion.api.isBlocked(h),
       storeSnapshot: (snapshot) => ingestion.api.storeSnapshot(snapshot),
     },
     purgeHandle: (h) => ingestion.api.purgeHandle(h),

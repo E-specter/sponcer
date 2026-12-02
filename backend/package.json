@@ -11,6 +11,7 @@
     "lint:deps": "depcruise src --config .dependency-cruiser.cjs",
     "model:prefetch": "tsx --env-file-if-exists=.env src/modules/classification/scripts/prefetch-model.ts",
     "demo:accounts": "tsx --env-file-if-exists=.env scripts/demo-accounts.ts",
+    "demo:rename-domain": "tsx --env-file-if-exists=.env scripts/demo-rename-domain.ts",
     "demo:tunnel": "tsx --env-file-if-exists=.env scripts/demo-tunnel.ts"
   },
   "dependencies": {

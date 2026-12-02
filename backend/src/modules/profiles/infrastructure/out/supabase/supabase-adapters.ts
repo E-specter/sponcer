@@ -272,5 +272,16 @@ export const createSupabaseReviewStore = (supabase: SupabaseClient): ReviewStore
       );
       return rows.length > 0;
     },
+    async reopen(id) {
+      unwrap(
+        await table()
+          .update({ status: 'pending', decided_by: null, decided_at: null })
+          .eq('id', id)
+          .select('id'),
+      );
+    },
+    async deleteByHandle(handle) {
+      unwrap(await table().delete().eq('ig_handle', handle).select('id'));
+    },
   };
 };

@@ -233,6 +233,14 @@ export function createProfilesMockAdapters(): ProfilesMockAdapters {
       Object.assign(row, { status: d.status, decidedBy: d.by, decidedAt: d.at });
       return true;
     },
+    async reopen(id) {
+      const row = reviewLog.find((x) => x.id === id);
+      if (row) Object.assign(row, { status: 'pending', decidedBy: null, decidedAt: null });
+    },
+    async deleteByHandle(handle) {
+      const keep = reviewLog.filter((x) => x.handle !== handle);
+      reviewLog.splice(0, reviewLog.length, ...keep);
+    },
   };
 
   return { profiles, services, snapshots, classifications, removals, claimer, accounts, reviews };

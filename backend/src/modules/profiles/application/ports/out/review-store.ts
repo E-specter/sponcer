@@ -35,4 +35,8 @@ export interface ReviewStore {
     id: string,
     d: { status: 'approved' | 'rejected'; by: string; at: Date },
   ): Promise<boolean>;
+  /** Devuelve a `pending` una revisión reservada cuya aprobación falló a medias (reintentable). */
+  reopen(id: string): Promise<void>;
+  /** ARCO: borra todas las revisiones (con su snapshot) de un handle. */
+  deleteByHandle(handle: string): Promise<void>;
 }

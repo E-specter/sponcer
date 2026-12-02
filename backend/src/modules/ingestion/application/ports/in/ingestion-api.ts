@@ -26,6 +26,8 @@ export interface IngestionApi {
   ): Promise<Result<IngestResult, DomainError>>;
   /** ADR-011: guarda un snapshot ya obtenido (aprobación manual); copia la foto a Storage si la URL aún sirve. Sin evento. */
   storeSnapshot(snapshot: IgProfileSnapshot): Promise<{ snapshotId: string }>;
+  /** `true` si el handle está en la lista de bloqueo (exclusión ARCO). */
+  isBlocked(handle: string): Promise<boolean>;
   /** Lectura en vivo sin caché ni persistencia (ADR-002). Compatible con `LiveBioReader.read` de auth. */
   fetchLiveBio(handle: string): Promise<Result<LiveBio, DomainError>>;
   getLatestSnapshot(handle: string): Promise<IgProfileSnapshot | null>;

@@ -27,6 +27,7 @@
     "db:reset": "npm run seed:build -w db && supabase db reset --workdir db",
     "e2e": "npm run e2e -w frontend",
     "demo:accounts": "npm run demo:accounts -w backend",
+    "demo:rename-domain": "npm run demo:rename-domain -w backend --",
     "demo:tunnel": "npm run demo:tunnel -w backend"
   },
   "devDependencies": {

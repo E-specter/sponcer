@@ -40,10 +40,12 @@ const listRes = await fetch(`${baseUrl}/auth/v1/admin/users?per_page=${PAGE_SIZE
 if (!listRes.ok) fail(`no se pudo listar usuarios (HTTP ${listRes.status})`);
 const { users } = (await listRes.json()) as { users: AdminUser[] };
 const demo = users.filter((u) => u.email?.endsWith(DEMO_DOMAIN));
-if (demo.length === 0) fail(`no hay usuarios ${DEMO_DOMAIN}; ejecuta el seed (npm run db:reset)`);
+// Nunca se sugiere `db:reset`: borraría los perfiles reales.
+const HINT = `ejecuta \`npm run demo:rename-domain -- --from <dominio-anterior> --to ${BRAND.demoDomain}\` o crea la cuenta`;
+if (demo.length === 0) fail(`no hay usuarios ${DEMO_DOMAIN}; ${HINT}`);
 
 const missing = REQUIRED.filter((e) => !demo.some((u) => u.email === e));
-if (missing.length > 0) fail(`faltan ${missing.join(', ')}; ejecuta el seed (npm run db:reset)`);
+if (missing.length > 0) fail(`faltan ${missing.join(', ')}; ${HINT}`);
 
 const updated = await Promise.all(
   demo.map(async (u) => {

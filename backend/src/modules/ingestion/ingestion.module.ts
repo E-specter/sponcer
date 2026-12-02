@@ -71,6 +71,7 @@ export function createIngestionModule(deps: {
         await snapshots.prune(snapshot.handle, SNAPSHOT_RETENTION);
         return { snapshotId: saved.id };
       },
+      isBlocked: (handle) => blocklist.isBlocked(handle),
       fetchLiveBio: makeFetchLiveBio({ source }),
       getLatestSnapshot: makeGetLatestSnapshot({ snapshots }),
       purgeHandle: async (handle) => {

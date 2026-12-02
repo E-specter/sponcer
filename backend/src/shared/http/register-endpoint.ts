@@ -1,5 +1,5 @@
 import type { Request, Response, Router } from 'express';
-import type { z } from 'zod';
+import { z } from 'zod';
 import type { Endpoint, ErrorBody, ErrorCode } from '@sponcer/contracts';
 import { DomainError } from '../errors';
 import { logger } from '../logger';
@@ -68,6 +68,9 @@ function parseWith(schema: z.ZodType | undefined, input: unknown, where: string)
       };
 }
 
+// `guid` acepta cualquier 8-4-4-4-12 hex, igual que Postgres.
+const isUuid = (v: string) => z.guid().safeParse(v).success;
+
 const isProduction = () => process.env.NODE_ENV === 'production';
 
 /**
@@ -84,6 +87,12 @@ export function registerEndpoint<E extends Endpoint>(
     if (endpoint.auth !== false && !user) {
       return sendError(res, new DomainError('UNAUTHORIZED', 'Falta autenticación'));
     }
+    // En rutas admin los `:xxxId` son uuid: Postgres rechazaría otro texto con un 500. (Las públicas dan 404.)
+    const badParam = Object.entries(endpoint.path.includes('/admin/') ? req.params : {}).find(
+      ([k, v]) => k.endsWith('Id') && !isUuid(String(v)),
+    );
+    if (badParam)
+      return sendError(res, new DomainError('VALIDATION_ERROR', `${badParam[0]} inválido`));
     const query = parseWith(endpoint.query, req.query, 'query');
     if (!query.ok) return sendError(res, query.error);
     const body = parseWith(endpoint.body, req.body, 'body');

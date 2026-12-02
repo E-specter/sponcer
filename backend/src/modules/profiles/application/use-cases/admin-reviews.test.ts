@@ -8,7 +8,7 @@ import { makeAdminDecideReview, makeAdminListReviews } from './admin-reviews';
 const HANDLE = 'cuenta.en.revision';
 const snapshot = { ...fixtureProfiles[0]!.snapshot, handle: HANDLE, isBusiness: false };
 
-const setup = async () => {
+const setup = async (blocked = false) => {
   const a = createProfilesMockAdapters();
   const bus = createEventBus();
   const events: string[] = [];
@@ -29,6 +29,7 @@ const setup = async () => {
       ingest: async () => {
         throw new Error('no debe llamar a la ingesta');
       },
+      isBlocked: async () => blocked,
       storeSnapshot: async (s) => (stored.push(s.handle), { snapshotId: 'snap' }),
     },
     assembler: createProfileAssembler({
@@ -72,6 +73,15 @@ describe('adminDecideReview', () => {
     expect(!again.ok && again.error.code).toBe('CONFLICT');
     const missing = await decide('adm@x.pe', crypto.randomUUID(), { decision: 'reject' });
     expect(!missing.ok && missing.error.code).toBe('NOT_FOUND');
+  });
+});
+
+describe('adminDecideReview · ARCO', () => {
+  it('aprobar un handle bloqueado: FORBIDDEN con reason blocked y la revisión sigue pendiente', async () => {
+    const { a, review, decide } = await setup(true);
+    const r = await decide('adm@x.pe', review.id, { decision: 'approve', role: 'creator' });
+    expect(!r.ok && [r.error.code, r.error.details]).toEqual(['FORBIDDEN', { reason: 'blocked' }]);
+    expect((await a.reviews.findById(review.id))?.status).toBe('pending');
   });
 });
 

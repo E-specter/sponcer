@@ -67,6 +67,10 @@ export const makeAdminDecideReview =
         return err(new DomainError('CONFLICT', 'Ya existe una ficha para ese handle'));
       if (!d.ingester.storeSnapshot)
         return err(new DomainError('UPSTREAM_ERROR', 'La ingesta no está disponible'));
+      if (await d.ingester.isBlocked?.(review.handle))
+        return err(
+          new DomainError('FORBIDDEN', 'Cuenta excluida (pedido ARCO)', { reason: 'blocked' }),
+        );
     }
     const claimed = await d.reviews.decide(reviewId, {
       status: approve ? 'approved' : 'rejected',
@@ -77,8 +81,8 @@ export const makeAdminDecideReview =
 
     let created: Profile | null = null;
     if (req.decision === 'approve' && d.ingester.storeSnapshot) {
-      const { snapshotId } = await d.ingester.storeSnapshot(review.snapshot);
-      created = {
+      // Si la creación falla a medias, la revisión vuelve a `pending` y el admin puede reintentar.
+      const profile: Profile = {
         id: (d.newId ?? randomUUID)(),
         handle: review.handle,
         role: req.role,
@@ -86,7 +90,17 @@ export const makeAdminDecideReview =
         ownerUserId: null,
         declared: null,
       };
-      await d.writer.save(created);
+      const { snapshotId } = await d.ingester
+        .storeSnapshot(review.snapshot)
+        .then(async (s) => {
+          await d.writer.save(profile);
+          return s;
+        })
+        .catch(async (e: unknown) => {
+          await d.reviews.reopen(reviewId);
+          throw e;
+        });
+      created = profile;
       // Con la ficha ya creada: `ProfileIngested` de ingestion llegaría antes y classification lo ignoraría.
       d.bus.publish({ type: 'ProfileIngested', igHandle: review.handle, snapshotId });
     }

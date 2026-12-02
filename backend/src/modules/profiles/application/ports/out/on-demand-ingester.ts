@@ -10,5 +10,7 @@ export interface OnDemandIngester {
     opts?: { force?: boolean; reviewNonProfessional?: boolean },
   ): Promise<Result<{ snapshotId: string; review?: IgProfileSnapshot }, DomainError>>;
   /** ADR-011: guarda el snapshot de una cuenta aprobada manualmente (la foto va a Storage si la URL aún sirve). */
+  /** Lista de bloqueo (exclusión ARCO). Sin él, nada se considera bloqueado. */
+  isBlocked?(handle: string): Promise<boolean>;
   storeSnapshot?(snapshot: IgProfileSnapshot): Promise<{ snapshotId: string }>;
 }
