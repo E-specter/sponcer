@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "seed:build": "tsx scripts/build-seed.ts",
+    "brand:apply": "tsx scripts/brand-apply.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --passWithNoTests"
   },
